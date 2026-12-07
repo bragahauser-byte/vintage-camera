@@ -1,0 +1,45 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:vintage_camera/engine/web_api.dart';
+
+void main() {
+  final scene = img.Image(width: 320, height: 240);
+  for (var y = 0; y < 240; y++) {
+    for (var x = 0; x < 320; x++) {
+      scene.setPixelRgb(x, y, x * 255 ~/ 319, y * 255 ~/ 239, 128);
+    }
+  }
+  final jpeg = img.encodeJpg(scene);
+
+  test('bytes in, a decodable JPEG of the camera\'s format out', () {
+    final json = File('docs/camera-research/parameters/instamatic-104.json').readAsStringSync();
+    final out = renderBytes(jpeg, json, ev100: 13);
+    final back = img.decodeJpg(out.jpeg)!;
+    expect(back.width, back.height); // 126 is square
+    final info = jsonDecode(out.toJson()) as Map<String, dynamic>;
+    expect(info['width'], back.width);
+    expect(info['note'], contains('fixa'));
+  });
+
+  test('no EV means not measured: treated as well exposed', () {
+    final json = File('docs/camera-research/parameters/kodak-funsaver.json').readAsStringSync();
+    final out = renderBytes(jpeg, json);
+    expect(out.exposure.errorStops, 0);
+  });
+
+  test('every profile renders through the byte API', () {
+    for (final f in Directory('docs/camera-research/parameters').listSync().whereType<File>()) {
+      final out = renderBytes(jpeg, f.readAsStringSync(), ev100: 12, maxPixels: 200000);
+      expect(out.jpeg.length, greaterThan(1000), reason: f.path);
+    }
+  });
+
+  test('garbage is refused clearly', () {
+    final json = File('docs/camera-research/parameters/contax-t2.json').readAsStringSync();
+    expect(() => renderBytes(Uint8List.fromList([1, 2, 3]), json), throwsFormatException);
+  });
+}
