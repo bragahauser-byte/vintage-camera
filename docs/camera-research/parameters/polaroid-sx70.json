@@ -8,6 +8,10 @@
   "format": {
     "aspect": 1,
     "frame": "sx70",
+    "frameMm": [
+      79,
+      79
+    ],
     "basis": "fact",
     "note": "imagem ~79×79 mm em moldura branca com base larga"
   },

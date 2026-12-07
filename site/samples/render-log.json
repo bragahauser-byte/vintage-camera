@@ -8,11 +8,12 @@
    "renders": [
     {
      "camera": "brownie-hawkeye-flash",
-     "ms": 3845,
+     "ms": 4650,
      "size": [
       2236,
       2236
      ],
+     "shakePx": 2.1,
      "errorStops": 2.35,
      "visibleStops": 0.59,
      "iso": 100,
@@ -23,11 +24,12 @@
     },
     {
      "camera": "instamatic-104",
-     "ms": 3337,
+     "ms": 2439,
      "size": [
       1800,
       1800
      ],
+     "shakePx": 0.8,
      "errorStops": 1.59,
      "visibleStops": 0.4,
      "iso": 100,
@@ -38,11 +40,12 @@
     },
     {
      "camera": "polaroid-sx70",
-     "ms": 1921,
+     "ms": 1681,
      "size": [
       1600,
       1600
      ],
+     "shakePx": 0.3,
      "errorStops": 0.35,
      "visibleStops": 0.35,
      "iso": 160,
@@ -53,11 +56,12 @@
     },
     {
      "camera": "lomo-lc-a",
-     "ms": 4251,
+     "ms": 3553,
      "size": [
       2739,
       1826
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 200,
@@ -68,11 +72,12 @@
     },
     {
      "camera": "sony-ccd-tr55",
-     "ms": 358,
+     "ms": 265,
      "size": [
       640,
       480
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -83,11 +88,12 @@
     },
     {
      "camera": "kodak-funsaver",
-     "ms": 3037,
+     "ms": 2396,
      "size": [
       2400,
       1600
      ],
+     "shakePx": 0.5,
      "errorStops": 4.31,
      "visibleStops": 1.56,
      "iso": 800,
@@ -98,11 +104,12 @@
     },
     {
      "camera": "contax-t2",
-     "ms": 3656,
+     "ms": 3027,
      "size": [
       2739,
       1826
      ],
+     "shakePx": 0.2,
      "errorStops": 0.03,
      "visibleStops": 0.01,
      "iso": 400,
@@ -113,11 +120,12 @@
     },
     {
      "camera": "olympus-mju-ii",
-     "ms": 3571,
+     "ms": 3094,
      "size": [
       2739,
       1826
      ],
+     "shakePx": 0.1,
      "errorStops": 0.12,
      "visibleStops": 0.03,
      "iso": 400,
@@ -128,11 +136,12 @@
     },
     {
      "camera": "canon-sd1000",
-     "ms": 4902,
+     "ms": 4230,
      "size": [
       2582,
       1937
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 80,
@@ -143,11 +152,12 @@
     },
     {
      "camera": "fujifilm-f30",
-     "ms": 5012,
+     "ms": 4312,
      "size": [
       2582,
       1937
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -166,11 +176,12 @@
    "renders": [
     {
      "camera": "brownie-hawkeye-flash",
-     "ms": 2766,
+     "ms": 3548,
      "size": [
       2236,
       2236
      ],
+     "shakePx": 2.1,
      "errorStops": 0.35,
      "visibleStops": 0.09,
      "iso": 100,
@@ -181,11 +192,12 @@
     },
     {
      "camera": "instamatic-104",
-     "ms": 2408,
+     "ms": 1757,
      "size": [
       1800,
       1800
      ],
+     "shakePx": 0.8,
      "errorStops": -0.41,
      "visibleStops": -0.18,
      "iso": 100,
@@ -196,11 +208,12 @@
     },
     {
      "camera": "polaroid-sx70",
-     "ms": 2459,
+     "ms": 1552,
      "size": [
       1600,
       1600
      ],
+     "shakePx": 0.5,
      "errorStops": 0.35,
      "visibleStops": 0.35,
      "iso": 160,
@@ -211,11 +224,12 @@
     },
     {
      "camera": "lomo-lc-a",
-     "ms": 4305,
+     "ms": 3479,
      "size": [
       1826,
       2738
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 200,
@@ -226,11 +240,12 @@
     },
     {
      "camera": "sony-ccd-tr55",
-     "ms": 308,
+     "ms": 258,
      "size": [
       480,
       640
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -241,11 +256,12 @@
     },
     {
      "camera": "kodak-funsaver",
-     "ms": 2822,
+     "ms": 2331,
      "size": [
       1600,
       2400
      ],
+     "shakePx": 0.5,
      "errorStops": 2.31,
      "visibleStops": 0.58,
      "iso": 800,
@@ -256,11 +272,12 @@
     },
     {
      "camera": "contax-t2",
-     "ms": 3601,
+     "ms": 3012,
      "size": [
       1826,
       2738
      ],
+     "shakePx": 0.2,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -271,11 +288,12 @@
     },
     {
      "camera": "olympus-mju-ii",
-     "ms": 3740,
+     "ms": 3082,
      "size": [
       1826,
       2738
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -286,11 +304,12 @@
     },
     {
      "camera": "canon-sd1000",
-     "ms": 4011,
+     "ms": 3451,
      "size": [
       1936,
       2582
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 80,
@@ -301,11 +320,12 @@
     },
     {
      "camera": "fujifilm-f30",
-     "ms": 4161,
+     "ms": 3601,
      "size": [
       1936,
       2582
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -324,11 +344,12 @@
    "renders": [
     {
      "camera": "brownie-hawkeye-flash",
-     "ms": 1243,
+     "ms": 1491,
      "size": [
       1506,
       1506
      ],
+     "shakePx": 1.4,
      "errorStops": 2.35,
      "visibleStops": 0.59,
      "iso": 100,
@@ -339,11 +360,12 @@
     },
     {
      "camera": "instamatic-104",
-     "ms": 1567,
+     "ms": 1211,
      "size": [
       1506,
       1506
      ],
+     "shakePx": 0.7,
      "errorStops": 1.59,
      "visibleStops": 0.4,
      "iso": 100,
@@ -354,11 +376,12 @@
     },
     {
      "camera": "polaroid-sx70",
-     "ms": 1817,
+     "ms": 1471,
      "size": [
       1506,
       1506
      ],
+     "shakePx": 0.3,
      "errorStops": 0.35,
      "visibleStops": 0.35,
      "iso": 160,
@@ -369,11 +392,12 @@
     },
     {
      "camera": "lomo-lc-a",
-     "ms": 2267,
+     "ms": 1468,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 200,
@@ -384,11 +408,12 @@
     },
     {
      "camera": "sony-ccd-tr55",
-     "ms": 218,
+     "ms": 171,
      "size": [
       640,
       480
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -399,11 +424,12 @@
     },
     {
      "camera": "kodak-funsaver",
-     "ms": 1705,
+     "ms": 1391,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.4,
      "errorStops": 4.31,
      "visibleStops": 1.56,
      "iso": 800,
@@ -414,11 +440,12 @@
     },
     {
      "camera": "contax-t2",
-     "ms": 1470,
+     "ms": 1276,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.1,
      "errorStops": 0.03,
      "visibleStops": 0.01,
      "iso": 400,
@@ -429,11 +456,12 @@
     },
     {
      "camera": "olympus-mju-ii",
-     "ms": 1549,
+     "ms": 1259,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.1,
      "errorStops": 0.12,
      "visibleStops": 0.03,
      "iso": 400,
@@ -444,11 +472,12 @@
     },
     {
      "camera": "canon-sd1000",
-     "ms": 2264,
+     "ms": 1944,
      "size": [
       1920,
       1440
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 80,
@@ -459,11 +488,12 @@
     },
     {
      "camera": "fujifilm-f30",
-     "ms": 2335,
+     "ms": 2009,
      "size": [
       1920,
       1440
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -482,11 +512,12 @@
    "renders": [
     {
      "camera": "brownie-hawkeye-flash",
-     "ms": 2046,
+     "ms": 1407,
      "size": [
       1544,
       1544
      ],
+     "shakePx": 1.5,
      "errorStops": -5.65,
      "visibleStops": -4.41,
      "iso": 100,
@@ -497,11 +528,12 @@
     },
     {
      "camera": "instamatic-104",
-     "ms": 1829,
+     "ms": 1162,
      "size": [
       1544,
       1544
      ],
+     "shakePx": 0.7,
      "errorStops": -6.41,
      "visibleStops": -5.18,
      "iso": 100,
@@ -512,11 +544,12 @@
     },
     {
      "camera": "polaroid-sx70",
-     "ms": 1771,
+     "ms": 5747,
      "size": [
       1544,
       1544
      ],
+     "shakePx": 28.9,
      "errorStops": 0.35,
      "visibleStops": 0.35,
      "iso": 160,
@@ -527,11 +560,12 @@
     },
     {
      "camera": "lomo-lc-a",
-     "ms": 1634,
+     "ms": 1890,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 1.6,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 200,
@@ -542,11 +576,12 @@
     },
     {
      "camera": "sony-ccd-tr55",
-     "ms": 201,
+     "ms": 167,
      "size": [
       640,
       480
      ],
+     "shakePx": 0.0,
      "errorStops": -0.26,
      "visibleStops": -0.26,
      "iso": 100,
@@ -557,11 +592,12 @@
     },
     {
      "camera": "kodak-funsaver",
-     "ms": 1659,
+     "ms": 1295,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.4,
      "errorStops": -3.69,
      "visibleStops": -2.78,
      "iso": 800,
@@ -572,11 +608,12 @@
     },
     {
      "camera": "contax-t2",
-     "ms": 1620,
+     "ms": 1249,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.9,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -587,11 +624,12 @@
     },
     {
      "camera": "olympus-mju-ii",
-     "ms": 1506,
+     "ms": 1241,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.9,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -602,11 +640,12 @@
     },
     {
      "camera": "canon-sd1000",
-     "ms": 2288,
+     "ms": 2394,
      "size": [
       1920,
       1440
      ],
+     "shakePx": 1.9,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 184,
@@ -617,11 +656,12 @@
     },
     {
      "camera": "fujifilm-f30",
-     "ms": 2616,
+     "ms": 2533,
      "size": [
       1920,
       1440
      ],
+     "shakePx": 1.9,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 184,
@@ -640,11 +680,12 @@
    "renders": [
     {
      "camera": "brownie-hawkeye-flash",
-     "ms": 1170,
+     "ms": 1371,
      "size": [
       1544,
       1544
      ],
+     "shakePx": 1.5,
      "errorStops": -8.65,
      "visibleStops": -7.11,
      "iso": 100,
@@ -655,11 +696,12 @@
     },
     {
      "camera": "instamatic-104",
-     "ms": 2153,
+     "ms": 1137,
      "size": [
       1544,
       1544
      ],
+     "shakePx": 0.7,
      "errorStops": -9.41,
      "visibleStops": -7.88,
      "iso": 100,
@@ -670,11 +712,12 @@
     },
     {
      "camera": "polaroid-sx70",
-     "ms": 1790,
+     "ms": 6018,
      "size": [
       1544,
       1544
      ],
+     "shakePx": 77.2,
      "errorStops": 0.35,
      "visibleStops": 0.35,
      "iso": 160,
@@ -685,11 +728,12 @@
     },
     {
      "camera": "lomo-lc-a",
-     "ms": 1809,
+     "ms": 3527,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 12.5,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 200,
@@ -700,11 +744,12 @@
     },
     {
      "camera": "sony-ccd-tr55",
-     "ms": 194,
+     "ms": 163,
      "size": [
       640,
       480
      ],
+     "shakePx": 0.0,
      "errorStops": -3.26,
      "visibleStops": -3.26,
      "iso": 100,
@@ -715,11 +760,12 @@
     },
     {
      "camera": "kodak-funsaver",
-     "ms": 1528,
+     "ms": 1252,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.4,
      "errorStops": -6.69,
      "visibleStops": -5.48,
      "iso": 800,
@@ -730,11 +776,12 @@
     },
     {
      "camera": "contax-t2",
-     "ms": 1521,
+     "ms": 2623,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 7.4,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -745,11 +792,12 @@
     },
     {
      "camera": "olympus-mju-ii",
-     "ms": 1499,
+     "ms": 2474,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 6.9,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -760,11 +808,12 @@
     },
     {
      "camera": "canon-sd1000",
-     "ms": 3145,
+     "ms": 3193,
      "size": [
       1920,
       1440
      ],
+     "shakePx": 1.9,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 1470,
@@ -775,11 +824,12 @@
     },
     {
      "camera": "fujifilm-f30",
-     "ms": 3525,
+     "ms": 3306,
      "size": [
       1920,
       1440
      ],
+     "shakePx": 1.9,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 1470,
@@ -798,11 +848,12 @@
    "renders": [
     {
      "camera": "brownie-hawkeye-flash",
-     "ms": 1397,
+     "ms": 1016,
      "size": [
       1544,
       1544
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -813,11 +864,12 @@
     },
     {
      "camera": "instamatic-104",
-     "ms": 1606,
+     "ms": 1233,
      "size": [
       1544,
       1544
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -828,11 +880,12 @@
     },
     {
      "camera": "polaroid-sx70",
-     "ms": 1928,
+     "ms": 6024,
      "size": [
       1544,
       1544
      ],
+     "shakePx": 77.2,
      "errorStops": 0.35,
      "visibleStops": 0.35,
      "iso": 160,
@@ -843,11 +896,12 @@
     },
     {
      "camera": "lomo-lc-a",
-     "ms": 1867,
+     "ms": 1459,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 200,
@@ -858,11 +912,12 @@
     },
     {
      "camera": "sony-ccd-tr55",
-     "ms": 234,
+     "ms": 161,
      "size": [
       640,
       480
      ],
+     "shakePx": 0.0,
      "errorStops": -3.26,
      "visibleStops": -3.26,
      "iso": 100,
@@ -873,11 +928,12 @@
     },
     {
      "camera": "kodak-funsaver",
-     "ms": 1804,
+     "ms": 1334,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 800,
@@ -888,11 +944,12 @@
     },
     {
      "camera": "contax-t2",
-     "ms": 1653,
+     "ms": 1260,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -903,11 +960,12 @@
     },
     {
      "camera": "olympus-mju-ii",
-     "ms": 1492,
+     "ms": 1265,
      "size": [
       1920,
       1280
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -918,11 +976,12 @@
     },
     {
      "camera": "canon-sd1000",
-     "ms": 2317,
+     "ms": 1954,
      "size": [
       1920,
       1440
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 80,
@@ -933,11 +992,12 @@
     },
     {
      "camera": "fujifilm-f30",
-     "ms": 2740,
+     "ms": 2042,
      "size": [
       1920,
       1440
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -956,11 +1016,12 @@
    "renders": [
     {
      "camera": "brownie-hawkeye-flash",
-     "ms": 1061,
+     "ms": 1165,
      "size": [
       1350,
       1350
      ],
+     "shakePx": 1.3,
      "errorStops": -0.65,
      "visibleStops": -0.29,
      "iso": 100,
@@ -971,11 +1032,12 @@
     },
     {
      "camera": "instamatic-104",
-     "ms": 1136,
+     "ms": 982,
      "size": [
       1350,
       1350
      ],
+     "shakePx": 0.6,
      "errorStops": -1.41,
      "visibleStops": -0.68,
      "iso": 100,
@@ -986,11 +1048,12 @@
     },
     {
      "camera": "polaroid-sx70",
-     "ms": 1447,
+     "ms": 1184,
      "size": [
       1350,
       1350
      ],
+     "shakePx": 0.8,
      "errorStops": 0.35,
      "visibleStops": 0.35,
      "iso": 160,
@@ -1001,11 +1064,12 @@
     },
     {
      "camera": "lomo-lc-a",
-     "ms": 1520,
+     "ms": 1276,
      "size": [
       1800,
       1200
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 200,
@@ -1016,11 +1080,12 @@
     },
     {
      "camera": "sony-ccd-tr55",
-     "ms": 190,
+     "ms": 169,
      "size": [
       640,
       480
      ],
+     "shakePx": 0.0,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,
@@ -1031,11 +1096,12 @@
     },
     {
      "camera": "kodak-funsaver",
-     "ms": 1414,
+     "ms": 1191,
      "size": [
       1800,
       1200
      ],
+     "shakePx": 0.4,
      "errorStops": 1.31,
      "visibleStops": 0.33,
      "iso": 800,
@@ -1046,11 +1112,12 @@
     },
     {
      "camera": "contax-t2",
-     "ms": 1334,
+     "ms": 1090,
      "size": [
       1800,
       1200
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -1061,11 +1128,12 @@
     },
     {
      "camera": "olympus-mju-ii",
-     "ms": 1437,
+     "ms": 1123,
      "size": [
       1800,
       1200
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 400,
@@ -1076,11 +1144,12 @@
     },
     {
      "camera": "canon-sd1000",
-     "ms": 1962,
+     "ms": 1642,
      "size": [
       1800,
       1350
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 80,
@@ -1091,11 +1160,12 @@
     },
     {
      "camera": "fujifilm-f30",
-     "ms": 2082,
+     "ms": 1733,
      "size": [
       1800,
       1350
      ],
+     "shakePx": 0.1,
      "errorStops": 0.0,
      "visibleStops": 0.0,
      "iso": 100,

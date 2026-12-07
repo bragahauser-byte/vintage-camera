@@ -82,7 +82,7 @@ export function start(cameras) {
     $("#demoImg").hidden = false
     $("#demoPlaceholder").hidden = true
     const i = res.info
-    $("#demoExpo").textContent = `${cam.name} · ${i.width}×${i.height} · ISO ${i.iso} · ${shutter(i.shutterS)} · f/${i.fNumber} · cena EV ${i.sceneEv100.toFixed(1)} · erro ${i.errorStops >= 0 ? "+" : ""}${i.errorStops} EV · ${i.note}`
+    $("#demoExpo").textContent = `${cam.name} · ${i.width}×${i.height} · ISO ${i.iso} · ${shutter(i.shutterS)} · f/${i.fNumber} · cena EV ${i.sceneEv100.toFixed(1)} · erro ${i.errorStops >= 0 ? "+" : ""}${i.errorStops} EV${i.shakePx >= 1 ? ` · tremido ${Math.round(i.shakePx)} px` : ""} · ${i.note}`
     const save = $("#demoSave")
     save.href = lastUrl
     save.download = `vintage-camera-${cam.id}.jpg`

@@ -24,7 +24,7 @@ Arquivo: [`parameters/contax-t2.json`](parameters/contax-t2.json). Origem de cad
 
 | Bloco | basis | Nota |
 |---|---|---|
-| `format` | fact |  |
+| `format` | fact | 35 mm, 24×36 mm |
 | `optics` | fact |  |
 | `exposure` | fact | ISO 400 escolhido pelo app (dentro de DX 25–5000) |
 | `flash` | derived | 0,7–3 m com ISO 100 → ×√(400/100) = 6 m com ISO 400 |

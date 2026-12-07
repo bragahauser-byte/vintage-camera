@@ -7,6 +7,10 @@
   "accessed": "2026-12-07",
   "format": {
     "aspect": 1.5,
+    "frameMm": [
+      36,
+      24
+    ],
     "basis": "fact",
     "note": "24×36 mm"
   },

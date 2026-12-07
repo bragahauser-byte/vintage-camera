@@ -14,12 +14,12 @@ class Tone {
   const Tone({this.contrast = 1, this.toe = 0, this.shoulder = 0, this.blackLift = 0, this.whiteClip = 1});
   final double contrast, toe, shoulder, blackLift, whiteClip;
   factory Tone.fromJson(Map<String, dynamic> j) => Tone(
-        contrast: _d(j['contrast'], 1),
-        toe: _d(j['toe']),
-        shoulder: _d(j['shoulder']),
-        blackLift: _d(j['blackLift']),
-        whiteClip: _d(j['whiteClip'], 1),
-      );
+    contrast: _d(j['contrast'], 1),
+    toe: _d(j['toe']),
+    shoulder: _d(j['shoulder']),
+    blackLift: _d(j['blackLift']),
+    whiteClip: _d(j['whiteClip'], 1),
+  );
 }
 
 class ColorParams {
@@ -65,29 +65,40 @@ class LensParams {
   final double edgeBlur, centerSharpRadius, vignette, vignetteSoftness, distortion, chromaticAberration;
   final VignetteShape vignetteShape;
   factory LensParams.fromJson(Map<String, dynamic> j) => LensParams(
-        edgeBlur: _d(j['edgeBlur']),
-        centerSharpRadius: _d(j['centerSharpRadius'], 1),
-        vignette: _d(j['vignette']),
-        vignetteSoftness: _d(j['vignetteSoftness'], 0.8),
-        vignetteShape: j['vignetteShape'] == 'rect-rounded' ? VignetteShape.rectRounded : VignetteShape.round,
-        distortion: _d(j['distortion']),
-        chromaticAberration: _d(j['chromaticAberration']),
-      );
+    edgeBlur: _d(j['edgeBlur']),
+    centerSharpRadius: _d(j['centerSharpRadius'], 1),
+    vignette: _d(j['vignette']),
+    vignetteSoftness: _d(j['vignetteSoftness'], 0.8),
+    vignetteShape: j['vignetteShape'] == 'rect-rounded' ? VignetteShape.rectRounded : VignetteShape.round,
+    distortion: _d(j['distortion']),
+    chromaticAberration: _d(j['chromaticAberration']),
+  );
 }
 
 enum GrainType { none, film, dye, video }
 
 class GrainParams {
-  const GrainParams({this.type = GrainType.none, this.amount = 0, this.size = 1, this.underexposureBoost = 0, this.lowLightGain = 0});
+  const GrainParams({
+    this.type = GrainType.none,
+    this.amount = 0,
+    this.size = 1,
+    this.underexposureBoost = 0,
+    this.lowLightGain = 0,
+  });
   final GrainType type;
   final double amount, size, underexposureBoost, lowLightGain;
   factory GrainParams.fromJson(Map<String, dynamic> j) => GrainParams(
-        type: switch (j['type']) { 'film' => GrainType.film, 'dye' => GrainType.dye, 'video' => GrainType.video, _ => GrainType.none },
-        amount: _d(j['amount']),
-        size: _d(j['size'], 1),
-        underexposureBoost: _d(j['underexposureBoost']),
-        lowLightGain: _d(j['lowLightGain']),
-      );
+    type: switch (j['type']) {
+      'film' => GrainType.film,
+      'dye' => GrainType.dye,
+      'video' => GrainType.video,
+      _ => GrainType.none,
+    },
+    amount: _d(j['amount']),
+    size: _d(j['size'], 1),
+    underexposureBoost: _d(j['underexposureBoost']),
+    lowLightGain: _d(j['lowLightGain']),
+  );
 }
 
 class SensorParams {
@@ -157,13 +168,13 @@ class VideoParams {
   final int lines, lumaHorizontalLines, chromaHorizontalLines;
   final bool interlaced;
   factory VideoParams.fromJson(Map<String, dynamic> j) => VideoParams(
-        standard: j['standard'] as String,
-        fps: _d(j['fps']),
-        lines: _d(j['lines']).round(),
-        interlaced: j['interlaced'] == true,
-        lumaHorizontalLines: _d(j['lumaHorizontalLines']).round(),
-        chromaHorizontalLines: _d(j['chromaHorizontalLines']).round(),
-      );
+    standard: j['standard'] as String,
+    fps: _d(j['fps']),
+    lines: _d(j['lines']).round(),
+    interlaced: j['interlaced'] == true,
+    lumaHorizontalLines: _d(j['lumaHorizontalLines']).round(),
+    chromaHorizontalLines: _d(j['chromaHorizontalLines']).round(),
+  );
 }
 
 enum ExposureMode { fixed, auto }
@@ -214,16 +225,16 @@ class FlashParams {
   final int? shotsPerCube;
   bool get canFire => type != FlashType.none;
   factory FlashParams.fromJson(Map<String, dynamic> j) => FlashParams(
-        type: switch (j['type']) {
-          'bulb-external' => FlashType.bulbExternal,
-          'flashcube' => FlashType.flashcube,
-          'built-in' => FlashType.builtIn,
-          'hotshoe-external' => FlashType.hotshoeExternal,
-          _ => FlashType.none,
-        },
-        rangeM: j['rangeM'] == null ? null : _d(j['rangeM']),
-        shotsPerCube: j['shotsPerCube'] == null ? null : _d(j['shotsPerCube']).round(),
-      );
+    type: switch (j['type']) {
+      'bulb-external' => FlashType.bulbExternal,
+      'flashcube' => FlashType.flashcube,
+      'built-in' => FlashType.builtIn,
+      'hotshoe-external' => FlashType.hotshoeExternal,
+      _ => FlashType.none,
+    },
+    rangeM: j['rangeM'] == null ? null : _d(j['rangeM']),
+    shotsPerCube: j['shotsPerCube'] == null ? null : _d(j['shotsPerCube']).round(),
+  );
 }
 
 class CameraProfile {
@@ -280,6 +291,19 @@ class CameraProfile {
   bool get isDigital => sensor != null;
   bool get isFilm => !isDigital && !isVideo;
 
+  /// Focal length in 35 mm terms: the digital profiles state it; for film it
+  /// comes from the lens and the frame size (diagonal 43.27 mm on 35 mm).
+  /// Null when the profile has neither.
+  double? get equivFocalMm {
+    final eq = optics['equivMm'];
+    if (eq is num) return eq.toDouble();
+    final f = optics['focalMm'];
+    final frame = (raw['format'] as Map<String, dynamic>?)?['frameMm'];
+    if (f is! num || frame is! List || frame.length != 2) return null;
+    final w = (frame[0] as num).toDouble(), h = (frame[1] as num).toDouble();
+    return f.toDouble() * 43.27 / math.sqrt(w * w + h * h);
+  }
+
   /// basis of a block ("fact", "derived", "approximation", "tuned"), or null
   String? basisOf(String path) {
     Object? o = raw;
@@ -320,7 +344,9 @@ class CameraProfile {
       maxLongEdge: _d((render['detail'] as Map<String, dynamic>?)?['maxLongEdge'], 2400).round(),
       developSeconds: _d((render['develop'] as Map<String, dynamic>?)?['seconds']),
       sensor: j['sensor'] == null ? null : SensorParams.fromJson(j['sensor'] as Map<String, dynamic>),
-      jpegQuality: (j['jpeg'] as Map<String, dynamic>?)?['quality'] == null ? null : _d((j['jpeg'] as Map<String, dynamic>)['quality']).round(),
+      jpegQuality: (j['jpeg'] as Map<String, dynamic>?)?['quality'] == null
+          ? null
+          : _d((j['jpeg'] as Map<String, dynamic>)['quality']).round(),
       video: j['video'] == null ? null : VideoParams.fromJson(j['video'] as Map<String, dynamic>),
       raw: j,
     );

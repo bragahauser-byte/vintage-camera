@@ -44,6 +44,7 @@ void main() {
     expect(out.exposure.errorStops, greaterThan(1));
     final info = jsonDecode(out.toJson()) as Map<String, dynamic>;
     expect(info['measured'], isTrue);
+    expect(info['shakePx'], isA<num>());
   });
 
   test('every profile renders through the byte API', () {

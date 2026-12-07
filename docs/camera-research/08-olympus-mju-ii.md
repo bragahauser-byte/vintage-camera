@@ -21,7 +21,7 @@ Arquivo: [`parameters/olympus-mju-ii.json`](parameters/olympus-mju-ii.json). Ori
 
 | Bloco | basis | Nota |
 |---|---|---|
-| `format` | fact |  |
+| `format` | fact | 35 mm, 24×36 mm |
 | `optics` | fact |  |
 | `exposure` | approximation |  |
 | `flash` | tuned | alcance real não confirmado (manual inacessível) |
