@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Câmera — Vintage Camera</title>
+  <meta name="description" content="Fotografe com dez câmeras históricas no navegador: preview ao vivo com o perfil de cada câmera, revelação pelo motor de imagem, vídeo Video8 e galeria local.">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preload" href="../fonts/AlegreyaSans-Medium.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="camera.css">
+</head>
+<body data-mode="photo">
+  <!-- entrance: permission is asked only after a tap, and everything that can go wrong is said here -->
+  <section class="gate" id="gate">
+    <a class="gate-back" href="../">← Vintage Camera</a>
+    <div class="gate-strip" id="gateStrip" aria-hidden="true"></div>
+    <div class="gate-body">
+      <p class="eyebrow">Câmera</p>
+      <h1>Dez câmeras<br><span class="grey">no seu visor.</span></h1>
+      <p class="gate-text">O navegador vai pedir acesso à câmera. A imagem é processada aqui, no seu aparelho: nada é enviado.</p>
+      <div class="gate-actions">
+        <button class="btn primary" id="openCam">Abrir a câmera</button>
+        <button class="btn" id="gateImport">Revelar uma foto existente</button>
+        <button class="btn ghost" id="gateGallery">Galeria</button>
+      </div>
+      <p class="gate-status" id="gateStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <main class="cam" id="cam" hidden>
+    <div class="vf" id="vf">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="view" aria-label="Visor"></canvas>
+      <div class="grid3" id="grid3" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="cross" aria-hidden="true"></div>
+      <div class="focus" id="focus" aria-hidden="true"></div>
+      <div class="rec" id="rec" hidden><span class="rec-dot"></span><span id="recTime">0:00:00</span></div>
+      <div class="countdown" id="countdown" hidden></div>
+      <div class="shot" id="shot" aria-hidden="true"></div>
+      <p class="vf-msg" id="vfMsg" hidden></p>
+    </div>
+
+    <header class="top">
+      <button class="pill fmt" id="fmt" aria-label="Formato da câmera"></button>
+      <div class="pill row" role="toolbar" aria-label="Ajustes rápidos">
+        <button class="ico" id="qScene" aria-label="Luz da cena"></button>
+        <button class="ico" id="qFlash" aria-label="Flash"></button>
+        <button class="ico" id="qTimer" aria-label="Temporizador"></button>
+        <button class="ico" id="qMore" aria-label="Mais ajustes" aria-expanded="false"></button>
+      </div>
+    </header>
+
+    <p class="expo" id="expo" aria-live="polite"></p>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+    <aside class="models" id="models" aria-label="Câmeras"></aside>
+
+    <div class="controls">
+      <div class="zoom" id="zoom" role="group" aria-label="Zoom"></div>
+      <button class="shutter" id="shutter" aria-label="Fotografar"><span></span></button>
+      <div class="bottom">
+        <button class="thumb" id="thumb" aria-label="Galeria"><img id="thumbImg" alt=""><span class="ring" id="thumbRing"></span></button>
+        <div class="modes" role="radiogroup" aria-label="Modo">
+          <button role="radio" data-mode="video" aria-checked="false">Vídeo</button>
+          <button role="radio" data-mode="photo" aria-checked="true">Foto</button>
+        </div>
+        <button class="flip" id="flip" aria-label="Trocar entre câmera frontal e traseira"></button>
+      </div>
+    </div>
+
+    <section class="panel" id="panel" hidden aria-label="Ajustes">
+      <div class="panel-grid" id="panelGrid"></div>
+      <div class="panel-detail" id="panelDetail"></div>
+    </section>
+  </main>
+
+  <!-- gallery and viewer -->
+  <section class="sheet" id="gallery" hidden aria-label="Galeria">
+    <header class="sheet-head">
+      <button class="btn small ghost" id="galClose">← Voltar</button>
+      <h2>Galeria</h2>
+      <label class="btn small">Importar<input type="file" id="galImport" accept="image/*" hidden></label>
+    </header>
+    <p class="sheet-note">Fica guardada só neste navegador. Baixe o que quiser manter.</p>
+    <div class="gal-grid" id="galGrid"></div>
+    <p class="empty" id="galEmpty" hidden>Nenhuma foto ainda. Fotografe, grave com a Handycam ou importe uma foto.</p>
+  </section>
+
+  <section class="sheet viewer" id="viewer" hidden aria-label="Foto">
+    <header class="sheet-head">
+      <button class="btn small ghost" id="vClose">← Galeria</button>
+      <p class="v-title" id="vTitle"></p>
+      <span></span>
+    </header>
+    <div class="v-stage" id="vStage"></div>
+    <p class="v-info" id="vInfo"></p>
+    <div class="v-actions" id="vActions"></div>
+  </section>
+
+  <!-- import and develop: any photo, any of the ten cameras -->
+  <section class="sheet editor" id="editor" hidden aria-label="Revelar uma foto">
+    <header class="sheet-head">
+      <button class="btn small ghost" id="eClose">← Voltar</button>
+      <h2>Revelar</h2>
+      <label class="btn small">Outra foto<input type="file" id="eFile" accept="image/*" hidden></label>
+    </header>
+    <div class="e-body">
+      <div class="e-stage"><canvas id="eView" aria-label="Prévia"></canvas><img id="eResult" alt="Foto revelada" hidden><p class="e-hint" id="eHint">Escolha uma foto do aparelho.</p></div>
+      <div class="e-side">
+        <div class="e-models" id="eModels" role="radiogroup" aria-label="Câmera"></div>
+        <label class="field">Luz da cena<select id="eEv"></select></label>
+        <label class="check"><input type="checkbox" id="eFlash"> Flash disparado</label>
+        <button class="btn primary wide" id="eRun" disabled>Revelar</button>
+        <p class="e-status" id="eStatus" role="status" aria-live="polite"></p>
+        <div class="e-after" id="eAfter" hidden>
+          <a class="btn wide" id="eSave" download>Baixar</a>
+          <button class="btn ghost wide" id="eAgain">Voltar à prévia</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="confirm" id="confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+    <div class="confirm-box">
+      <p id="confirmText"></p>
+      <div class="row"><button class="btn ghost" id="confirmNo">Cancelar</button><button class="btn danger" id="confirmYes">Apagar</button></div>
+    </div>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="develop"><feColorMatrix id="developMatrix" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter>
+  </svg>
+
+  <script type="module" src="camera.js"></script>
+</body>
+</html>
