@@ -3,140 +3,130 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Vintage Camera — prévia</title>
-  <meta name="description" content="Dez câmeras históricas, de uma Brownie dos anos 1950 a uma compacta CCD dos anos 2000, recriadas por um motor de imagem baseado nas especificações reais de cada uma.">
-  <meta name="theme-color" content="#000000">
+  <title>Vintage Camera — dez câmeras que já existiram, dentro de uma</title>
+  <meta name="description" content="Fotografe no navegador com dez câmeras históricas, de uma Brownie dos anos 1950 a uma compacta CCD dos anos 2000, recriadas por um motor de imagem baseado nas especificações reais de cada uma.">
+  <meta name="theme-color" content="#151718">
+  <link rel="preload" href="fonts/Alegreya.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="#">Vintage Camera</a>
-    <nav>
+  <header class="nav">
+    <a class="mark" href="./">Vintage Camera</a>
+    <nav aria-label="Seções">
       <a href="#cameras">Câmeras</a>
       <a href="#galeria">Galeria</a>
-      <a href="#demo">Teste com sua foto</a>
       <a href="#motor">Motor</a>
       <a href="#estado">Estado</a>
-      <a class="gh" href="https://github.com/bragahauser-byte/vintage-camera">GitHub</a>
+      <a href="https://github.com/bragahauser-byte/vintage-camera">GitHub</a>
     </nav>
+    <a class="pill primary" href="camera/">Abrir a câmera</a>
   </header>
 
   <main>
-    <section class="hero">
-      <p class="notice"><span class="dot"></span>Prévia visual. O app de câmera para celular está em desenvolvimento; esta página mostra o motor de imagem que já existe.</p>
-      <h1>Dez câmeras que já existiram,<br>dentro de uma.</h1>
-      <p class="lede">De uma Kodak Brownie dos anos 1950 a uma compacta digital CCD dos anos 2000. Cada câmera tem um perfil com as especificações reais dela, como formato, lente, obturador, filme ou sensor e flash. O motor decide a imagem a partir disso. Uma câmera de exposição fixa erra a luz como a original errava, e uma digital sobe o ISO e ganha ruído como a original ganhava.</p>
+    <section class="hero grid">
+      <div class="hero-text">
+        <p class="meta">Câmera no navegador · motor de imagem · 10 perfis</p>
+        <h1>Dez câmeras que já existiram,<br><span class="grey">dentro de uma.</span></h1>
+        <p class="lede">De uma Kodak Brownie dos anos 1950 a uma compacta digital CCD dos anos 2000. Cada câmera tem um perfil com as especificações reais dela: formato, lente, obturador, filme ou sensor, flash. Uma câmera de exposição fixa erra a luz como a original errava; uma digital sobe o ISO e ganha ruído como a original ganhava.</p>
+        <div class="actions">
+          <a class="pill primary big" href="camera/">Fotografar agora</a>
+          <a class="pill big" href="camera/#importar">Revelar uma foto sua</a>
+        </div>
+        <p class="note">Funciona no celular e no computador. A câmera e as fotos ficam no seu aparelho.</p>
+      </div>
       <div class="hero-strip" id="heroStrip" aria-hidden="true"></div>
     </section>
 
-    <section id="cameras">
-      <div class="head">
-        <h2>A coleção</h2>
-        <p>Toque numa câmera para ver a ficha técnica. Cada dado tem a fonte e o nível de confiança na <a href="https://github.com/bragahauser-byte/vintage-camera/tree/main/docs/camera-research">pesquisa</a>.</p>
-      </div>
-      <div class="cams" id="cams" role="list"></div>
-      <article class="sheet" id="sheet" aria-live="polite"></article>
+    <section class="band grid how">
+      <h2 class="span-4">Na câmera</h2>
+      <ol class="span-8 points">
+        <li><span class="meta">Visor</span><b>Preview ao vivo de cada câmera.</b> Escolha a FunSaver, a SD1000 ou a SX-70 e o visor muda na hora: formato, vinheta, aberração, grão, ruído de CCD, a banda estreita do Video8.</li>
+        <li><span class="meta">Revelação</span><b>A foto é feita pelo motor completo.</b> O mesmo código Dart do app revela o quadro inteiro no seu navegador, com a exposição que a câmera escolheria para a luz da cena.</li>
+        <li><span class="meta">Video8</span><b>A Handycam grava vídeo.</b> Grave pelo visor processado, assista na galeria e extraia quadros.</li>
+        <li><span class="meta">Galeria</span><b>Tudo guardado aqui.</b> Baixe, compartilhe, apague, ou revele de novo a mesma foto com outra das dez câmeras.</li>
+      </ol>
     </section>
 
-    <section id="galeria">
-      <div class="head">
-        <h2>Galeria</h2>
-        <p>Sete cenas processadas pelo motor nas dez câmeras. Arraste a divisória para comparar com o original.</p>
+    <section id="cameras" class="band">
+      <div class="grid head">
+        <h2 class="span-4">A coleção</h2>
+        <p class="span-6 body">Toque numa câmera para ver a ficha técnica. Cada dado tem a fonte e o nível de confiança na <a href="https://github.com/bragahauser-byte/vintage-camera/tree/main/docs/camera-research">pesquisa</a>.</p>
       </div>
-      <div class="pills" id="scenes" role="tablist" aria-label="Cena"></div>
-      <div class="pills cams-pills" id="camPills" role="tablist" aria-label="Câmera"></div>
-      <figure class="viewer">
-        <div class="compare" id="compare">
-          <img id="imgAfter" alt="">
-          <div class="before" id="beforeWrap"><img id="imgBefore" alt=""></div>
-          <input type="range" min="0" max="100" value="50" id="split" aria-label="Divisória entre original e câmera">
-          <span class="tag tag-l">Original</span><span class="tag tag-r" id="tagCam"></span>
-        </div>
-        <figcaption id="expo"></figcaption>
-      </figure>
-      <h3 class="sub">A mesma cena nas dez câmeras</h3>
-      <div class="grid" id="grid"></div>
-    </section>
-
-    <section id="demo">
-      <div class="head">
-        <h2>Teste com sua foto</h2>
-        <p>O motor do app, compilado de Dart para JavaScript, roda aqui no seu navegador. A foto não sai do seu aparelho.</p>
-      </div>
-      <div class="demo">
-        <div class="controls">
-          <label class="drop" id="drop">
-            <input type="file" id="file" accept="image/jpeg,image/png,image/webp">
-            <span id="dropText">Escolher uma foto (JPEG, PNG ou WebP)</span>
-          </label>
-          <label class="field">Câmera
-            <select id="demoCam"></select>
-          </label>
-          <label class="field">Luz da cena
-            <select id="demoEv">
-              <option value="15">Sol forte (EV 15)</option>
-              <option value="13" selected>Sombra / nublado (EV 13)</option>
-              <option value="10">Fim de tarde (EV 10)</option>
-              <option value="7">Interior iluminado (EV 7)</option>
-              <option value="4">Pouca luz (EV 4)</option>
-              <option value="">Não sei: tratar como bem exposta</option>
-            </select>
-          </label>
-          <label class="check"><input type="checkbox" id="demoFlash"> Flash disparado</label>
-          <button id="run" disabled>Revelar</button>
-          <p class="hint" id="demoStatus">As fotos são reduzidas para cerca de 1,2 MP antes de processar.</p>
-        </div>
-        <div class="demo-out">
-          <img id="demoImg" alt="Resultado da sua foto" hidden>
-          <p class="placeholder" id="demoPlaceholder">O resultado aparece aqui.</p>
-          <p class="expo" id="demoExpo"></p>
-          <a id="demoSave" class="save" download hidden>Baixar o resultado</a>
-        </div>
+      <div class="wrap">
+        <div class="cams" id="cams" role="list"></div>
+        <article class="sheet" id="sheet" aria-live="polite"></article>
       </div>
     </section>
 
-    <section id="motor">
-      <div class="head">
-        <h2>Como o motor funciona</h2>
-        <p>Dart puro, sem dependência de plataforma. O mesmo código roda no app (num isolate) e nesta página (num Web Worker).</p>
+    <section id="galeria" class="band">
+      <div class="grid head">
+        <h2 class="span-4">Galeria</h2>
+        <p class="span-6 body">Sete cenas processadas pelo motor nas dez câmeras. Arraste a divisória para comparar com o original.</p>
       </div>
-      <ol class="steps">
-        <li><b>Luz da cena</b>EV100 lido do EXIF da captura do celular.</li>
+      <div class="wrap">
+        <div class="pills" id="scenes" role="tablist" aria-label="Cena"></div>
+        <div class="pills cams-pills" id="camPills" role="tablist" aria-label="Câmera"></div>
+        <figure class="viewer">
+          <div class="compare" id="compare">
+            <img id="imgAfter" alt="">
+            <div class="before" id="beforeWrap"><img id="imgBefore" alt=""></div>
+            <input type="range" min="0" max="100" value="50" id="split" aria-label="Divisória entre original e câmera">
+            <span class="tag tag-l">Original</span><span class="tag tag-r" id="tagCam"></span>
+          </div>
+          <figcaption id="expo"></figcaption>
+        </figure>
+        <h3 class="sub">A mesma cena nas dez câmeras</h3>
+        <div class="gallery-grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section id="motor" class="band grid">
+      <div class="span-4">
+        <h2>O motor</h2>
+        <p class="body small">Dart puro, sem dependência de plataforma. O mesmo código roda no app (num isolate) e aqui (num Web Worker, compilado para JavaScript). O visor ao vivo usa uma versão em WebGL das mesmas etapas.</p>
+      </div>
+      <ol class="steps span-8">
+        <li><b>Luz da cena</b>EV100 lido do EXIF da foto, ou escolhido na câmera.</li>
         <li><b>Exposição da época</b>Fixa, automática dentro da faixa do obturador e do diafragma, ou ISO automático nas digitais. Latitude do negativo.</li>
         <li><b>Formato</b>Recorte e resolução da época: 6×6, 126 quadrado, 35 mm 3:2, 4:3 do CCD, Polaroid integral.</li>
         <li><b>Lente</b>Distorção, aberração cromática, bordas macias, vinheta e cobertura do flash.</li>
         <li><b>Sensor ou filme</b>Ruído de CCD por ISO com redução de ruído; grão no tamanho do negativo; cópia turva quando o negativo é fino.</li>
         <li><b>Tom e cor</b>Curva com pé e ombro, saturação, dominantes e desbotamento por perfil.</li>
-        <li><b>Saída</b>Nitidez, banda de luma/croma do Video8 (YIQ), moldura e revelação da SX-70, JPEG na qualidade da câmera.</li>
+        <li><b>Saída</b>Nitidez, banda de luma e croma do Video8 (YIQ), moldura e revelação da SX-70, JPEG na qualidade da câmera.</li>
       </ol>
-      <p class="note">Os valores de cada perfil vêm com um campo <code>basis</code>: <code>fact</code> (fonte), <code>derived</code>, <code>approximation</code> ou <code>tuned</code> (calibrado a olho). Curvas de tom, cor, vinheta e grão ainda são <code>tuned</code>: o motor foi testado quanto ao comportamento (32 testes), não quanto à fidelidade contra fotos das câmeras reais.</p>
+      <p class="note span-8 push-4">Cada valor dos perfis traz um campo <code>basis</code>: <code>fact</code> (fonte), <code>derived</code>, <code>approximation</code> ou <code>tuned</code> (calibrado a olho). Curvas de tom, cor, vinheta e grão ainda são <code>tuned</code>: o motor é testado quanto ao comportamento (42 testes), não quanto à fidelidade contra fotos das câmeras reais.</p>
     </section>
 
-    <section id="estado">
-      <div class="head"><h2>Estado do projeto</h2></div>
-      <div class="status">
-        <div><h3>Pronto</h3><ul>
-          <li>Pesquisa técnica das dez câmeras, com fonte e confiança</li>
-          <li>Perfis de parâmetros gerados de uma fonte única</li>
-          <li>Motor de imagem e exposição, testado</li>
-          <li>Motor no navegador (esta página)</li>
+    <section id="estado" class="band grid">
+      <h2 class="span-4">Estado do projeto</h2>
+      <div class="status span-8">
+        <div><h3>No navegador, agora</h3><ul>
+          <li>Câmera real com preview ao vivo das dez câmeras (WebGL2)</li>
+          <li>Foto revelada pelo motor completo, com a luz da cena</li>
+          <li>Vídeo Video8 pela Handycam, com extração de quadros</li>
+          <li>Importar uma foto e revelar com qualquer câmera</li>
+          <li>Galeria local: baixar, compartilhar, apagar, revelar de novo</li>
+          <li>Pesquisa técnica, perfis e motor testados</li>
         </ul></div>
-        <div><h3>Em desenvolvimento: app para celular</h3><ul>
-          <li>Visor, grade 3×3, foco por toque, zoom, painéis</li>
-          <li>Captura real com preview ao vivo filtrado (GPU)</li>
-          <li>Importar fotos do aparelho e reprocessar</li>
-          <li>Galeria com antes/depois e metadados</li>
-          <li>Vídeo Video8 e revelação animada da SX-70</li>
+        <div><h3>Em desenvolvimento: app Flutter</h3><ul>
+          <li>Visor nativo com controles da câmera do aparelho</li>
+          <li>Preview ao vivo por shader no app</li>
+          <li>Vídeo Video8 processado quadro a quadro pelo motor</li>
+          <li>Publicação nas lojas</li>
         </ul></div>
       </div>
-      <p class="note">Roadmap completo e limitações conhecidas no <a href="https://github.com/bragahauser-byte/vintage-camera#roadmap">README</a>.</p>
+      <p class="note span-8 push-4">Limitações conhecidas e roadmap no <a href="https://github.com/bragahauser-byte/vintage-camera#roadmap">README</a>.</p>
+    </section>
+
+    <section class="cta grid">
+      <h2 class="span-8">Escolha uma câmera.<br><span class="grey">Fotografe como em outra década.</span></h2>
+      <div class="span-4 cta-actions"><a class="pill primary big" href="camera/">Abrir a câmera</a></div>
     </section>
   </main>
 
-  <footer>
-    <p><b>Fotos das cenas 01 a 06:</b> Carol M. Highsmith, Biblioteca do Congresso dos EUA, em domínio público (LCCN 2013630348, 2011633904, 2011634607, 2011631571), via Wikimedia Commons. As cenas 05 e 06 são a mesma foto da 04, processada como se tivesse sido feita com menos luz. A carta da cena 07 é desenhada pelo script de amostras do projeto.</p>
-    <p>Marcas e nomes de câmeras pertencem aos seus donos e são usados só para identificar os modelos recriados. Projeto independente, sem relação com os fabricantes.</p>
-    <p><a href="https://github.com/bragahauser-byte/vintage-camera">github.com/bragahauser-byte/vintage-camera</a> · <a href="https://bragahouser.com.br">Gabriel Braga</a></p>
+  <footer class="grid">
+    <p class="span-6"><b>Fotos das cenas 01 a 06:</b> Carol M. Highsmith, Biblioteca do Congresso dos EUA, em domínio público (LCCN 2013630348, 2011633904, 2011634607, 2011631571), via Wikimedia Commons. As cenas 05 e 06 são a mesma foto da 04, processada como se tivesse sido feita com menos luz. A carta da cena 07 é desenhada pelo script de amostras do projeto.</p>
+    <p class="span-6">Marcas e nomes de câmeras pertencem aos seus donos e são usados só para identificar os modelos recriados. Projeto independente, sem relação com os fabricantes. Tipografia: Alegreya e Alegreya Sans (SIL Open Font License 1.1). <a href="https://github.com/bragahauser-byte/vintage-camera">github.com/bragahauser-byte/vintage-camera</a> · <a href="https://bragahouser.com.br">Gabriel Braga</a></p>
   </footer>
 
   <script src="app.js" type="module"></script>

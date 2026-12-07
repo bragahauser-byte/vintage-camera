@@ -1,5 +1,5 @@
-// Vintage Camera — prévia. Collection, gallery and comparison; the live
-// engine demo (demo.js) loads only if its section is on the page.
+// Vintage Camera — site. Collection, gallery and comparison. The camera
+// itself (live preview, capture, Video8, import, gallery) is in camera/.
 const $ = (s) => document.querySelector(s)
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag)
@@ -113,4 +113,3 @@ $("#imgAfter").addEventListener("load", layout)
 addEventListener("resize", layout)
 renderGallery()
 
-if ($("#demo")) import("./demo.js").then((m) => m.start(cameras))
