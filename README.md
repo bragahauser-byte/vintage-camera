@@ -6,7 +6,7 @@ A ideia não é aplicar filtros com o nome de uma câmera. Cada câmera tem um p
 
 **Prévia visual:** https://bragahauser-byte.github.io/vintage-camera/
 
-Uma página com as dez câmeras, a ficha técnica de cada uma e uma galeria de sete cenas processadas pelo motor, com comparação antes/depois. É uma demonstração do motor de imagem: o app para celular ainda não existe (ver abaixo).
+Uma página com as dez câmeras, a ficha técnica de cada uma, uma galeria de sete cenas processadas pelo motor, com comparação antes/depois, e um teste com a sua própria foto: o motor, compilado de Dart para JavaScript, roda num Web Worker do navegador, e a foto não sai do aparelho. É uma demonstração do motor de imagem: o app para celular ainda não existe (ver abaixo).
 
 ## Estado atual
 
@@ -19,7 +19,7 @@ Uma página com as dez câmeras, a ficha técnica de cada uma e uma galeria de s
 | Interface (visor, grade, foco, zoom, painéis, seleção de câmera) | **não implementada**: `lib/main.dart` ainda é o app inicial do Flutter |
 | Captura real pela câmera do aparelho e preview ao vivo filtrado | **não implementados** |
 | Importação de fotos, galeria, vídeo Video8, revelação da SX-70 na tela | **não implementados** (o motor já processa a imagem; falta o app em volta) |
-| Prévia Web (GitHub Pages): coleção, fichas e galeria | publicada |
+| Prévia Web (GitHub Pages): coleção, fichas, galeria e teste com foto própria | publicada |
 | Execução em emulador ou aparelho | SDK Android 36 instalado; o aparelho virtual ainda não foi criado |
 
 Ou seja: o que existe hoje é o núcleo (pesquisa, perfis e motor). O aplicativo que o usuário usa ainda vai ser construído.
@@ -137,6 +137,7 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
   - os perfis;
   - um `cameras.json`, gerado a partir das tabelas de especificação das fichas de pesquisa, de modo que a página não afirma nada que a pesquisa não sustente;
   - as amostras.
+- **Motor no navegador:** `dart compile js -O2 -o dist/site/engine.js tool/web_engine/main.dart` (cerca de 590 KB). `site/worker.js` roda o motor fora da linha principal da página.
 - **Publicação:** o workflow `.github/workflows/deploy-pages.yml` publica no GitHub Pages a cada mudança relevante na `main`. Só o artefato de `dist/site` é publicado.
 - **Fotos das cenas 01 a 06:** Carol M. Highsmith, Biblioteca do Congresso dos EUA, em **domínio público**, via Wikimedia Commons (LCCN 2013630348, 2011633904, 2011634607, 2011631571). Estão em `site/samples/` só para a prévia e **não** fazem parte do app.
 - **Cena 07:** a carta é desenhada pelo script de amostras.
