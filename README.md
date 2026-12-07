@@ -4,9 +4,17 @@ App de câmera para celular (Flutter) que fotografa e filma como dez câmeras hi
 
 A ideia não é aplicar filtros com o nome de uma câmera. Cada câmera tem um perfil com as especificações que ela tinha de fato: formato, lente, obturador, abertura, filme ou sensor, flash. O motor decide a imagem a partir disso. Uma câmera de exposição fixa erra a luz como a original errava, e uma digital sobe o ISO e ganha ruído como a original ganhava.
 
-**Prévia visual:** https://bragahauser-byte.github.io/vintage-camera/
+**No navegador:** https://bragahauser-byte.github.io/vintage-camera/ · **câmera:** https://bragahauser-byte.github.io/vintage-camera/camera/
 
-Uma página com as dez câmeras, a ficha técnica de cada uma, uma galeria de sete cenas processadas pelo motor, com comparação antes/depois, e um teste com a sua própria foto: o motor, compilado de Dart para JavaScript, roda num Web Worker do navegador, e a foto não sai do aparelho. É uma demonstração do motor de imagem: o app para celular ainda não existe (ver abaixo).
+A versão web já é uma câmera de verdade:
+- abre a câmera do celular ou do computador (com permissão);
+- mostra no visor, ao vivo, o perfil da câmera escolhida (WebGL2);
+- revela cada foto com o motor completo, compilado de Dart para JavaScript, num Web Worker;
+- grava vídeo Video8 com a Handycam e extrai quadros;
+- importa fotos para revelar com qualquer câmera;
+- guarda tudo numa galeria local do navegador.
+
+A página editorial apresenta as dez câmeras, as fichas técnicas e uma galeria comparativa. O app Flutter para celular continua em desenvolvimento.
 
 ## Estado atual
 
@@ -16,13 +24,13 @@ Uma página com as dez câmeras, a ficha técnica de cada uma, uma galeria de se
 | Perfis de parâmetros (JSON gerado de uma fonte única) | feitos |
 | Motor de processamento de imagem (Dart puro, roda em isolate) | implementado e testado |
 | Folha de contato das dez câmeras em sete cenas de teste | gerada e inspecionada |
-| Interface (visor, grade, foco, zoom, painéis, seleção de câmera) | **não implementada**: `lib/main.dart` ainda é o app inicial do Flutter |
-| Captura real pela câmera do aparelho e preview ao vivo filtrado | **não implementados** |
-| Importação de fotos, galeria, vídeo Video8, revelação da SX-70 na tela | **não implementados** (o motor já processa a imagem; falta o app em volta) |
-| Prévia Web (GitHub Pages): coleção, fichas, galeria e teste com foto própria | publicada |
+| **Câmera web**: visor com preview ao vivo das dez câmeras, captura, Video8, importação, galeria | **publicada** (`site/camera/`) |
+| Site editorial (GitHub Pages): coleção, fichas, galeria comparativa | publicado |
+| App Flutter: interface (visor, grade, foco, zoom, painéis, seleção de câmera) | **não implementada**: `lib/main.dart` ainda é o app inicial do Flutter |
+| App Flutter: captura, preview por shader, importação, galeria, Video8 | **não implementados** (a versão web já faz isso no navegador) |
 | Execução em emulador ou aparelho | SDK Android 36 instalado; o aparelho virtual ainda não foi criado |
 
-Ou seja: o que existe hoje é o núcleo (pesquisa, perfis e motor). O aplicativo que o usuário usa ainda vai ser construído.
+Ou seja: o núcleo (pesquisa, perfis e motor) e a câmera web existem. O app nativo para celular ainda vai ser construído.
 
 ## As dez câmeras
 
@@ -132,14 +140,24 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
 7. Vídeo: Video8 da Handycam e revelação animada da SX-70.
 8. Validação A/B com fotos de câmeras reais (ΔE2000 na carta de cor), para trocar valores `tuned` por medidos.
 
-## Prévia Web
+## Versão Web
 
-- **Código:** `site/` contém a página, os estilos e o script.
+- **Código:**
+  - `site/`: a página editorial (`index.html`, `style.css`, `app.js`);
+  - `site/camera/`: a câmera.
+    - `look.js`: o preview ao vivo, com a pipeline do motor portada para WebGL2 em duas passadas.
+    - `camera.js`: getUserMedia, os controles, a captura, o Video8 com MediaRecorder, a galeria e o editor.
+    - `store.js`: a galeria, em IndexedDB.
+- **O que depende do aparelho:**
+  - zoom óptico, foco por toque, compensação de exposição e lanterna só funcionam quando o navegador os informa em `getCapabilities()`; sem isso, a interface diz que o recurso não está disponível, e o zoom passa a ser digital;
+  - o navegador não informa a luz da cena: ela é escolhida no visor ("Auto" trata a foto como bem exposta);
+  - fotos importadas usam o EXIF.
 - **Build:** `node tool/site/build.mjs` monta `dist/site` com:
   - os perfis;
   - um `cameras.json`, gerado a partir das tabelas de especificação das fichas de pesquisa, de modo que a página não afirma nada que a pesquisa não sustente;
   - as amostras.
-- **Motor no navegador:** `dart compile js -O2 -o dist/site/engine.js tool/web_engine/main.dart` (cerca de 590 KB). `site/worker.js` roda o motor fora da linha principal da página.
+- **Motor no navegador:** `dart compile js -O2 -o dist/site/engine.js tool/web_engine/main.dart` (cerca de 590 KB). `site/worker.js` roda o motor fora da linha principal: `vcRender` revela, `vcScene` lê a luz do EXIF e `vcExpose` dá a exposição para o preview.
+- **Tipografia:** Alegreya e Alegreya Sans, sob a SIL Open Font License 1.1, em `site/fonts/` com as licenças.
 - **Publicação:** o workflow `.github/workflows/deploy-pages.yml` publica no GitHub Pages a cada mudança relevante na `main`. Só o artefato de `dist/site` é publicado.
 - **Fotos das cenas 01 a 06:** Carol M. Highsmith, Biblioteca do Congresso dos EUA, em **domínio público**, via Wikimedia Commons (LCCN 2013630348, 2011633904, 2011634607, 2011631571). Estão em `site/samples/` só para a prévia e **não** fazem parte do app.
 - **Cena 07:** a carta é desenhada pelo script de amostras.
