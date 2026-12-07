@@ -31,6 +31,21 @@ void main() {
     expect(out.exposure.errorStops, 0);
   });
 
+  test("without an EV the scene light comes from the photo's EXIF", () {
+    final lit = img.Image.from(scene);
+    lit.exif.exifIfd[0x829a] = img.IfdValueRational(1, 500); // 1/500 s
+    lit.exif.exifIfd[0x829d] = img.IfdValueRational(16, 1); // f/16
+    lit.exif.exifIfd[0x8827] = img.IfdValueShort(100); // ISO 100: EV ≈ 17
+    final json = File('docs/camera-research/parameters/kodak-funsaver.json').readAsStringSync();
+    final out = renderBytes(img.encodeJpg(lit), json);
+    expect(out.scene.measured, isTrue);
+    expect(out.scene.ev100, closeTo(17, 0.05));
+    // a fixed-exposure camera is far over in light this bright
+    expect(out.exposure.errorStops, greaterThan(1));
+    final info = jsonDecode(out.toJson()) as Map<String, dynamic>;
+    expect(info['measured'], isTrue);
+  });
+
   test('every profile renders through the byte API', () {
     for (final f in Directory('docs/camera-research/parameters').listSync().whereType<File>()) {
       final out = renderBytes(jpeg, f.readAsStringSync(), ev100: 12, maxPixels: 200000);
