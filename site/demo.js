@@ -1,5 +1,6 @@
-// "Teste com sua foto": the photo is scaled down in a canvas, then rendered by
-// the engine in a Web Worker. Nothing leaves the visitor's device.
+// "Teste com sua foto": the scene light is read from the original file's EXIF
+// (the canvas below drops it), the photo is scaled down in a canvas, then
+// rendered by the engine in a Web Worker. Nothing leaves the visitor's device.
 const $ = (s) => document.querySelector(s)
 const MAX_PIXELS = 1_200_000
 
@@ -14,6 +15,31 @@ export function start(cameras) {
   let lastUrl = null
 
   const shutter = (s) => (s >= 1 ? `${s} s` : `1/${Math.round(1 / s)} s`)
+  const evSel = $("#demoEv")
+  const exifOpt = new Option("", "exif")
+
+  const ask = (msg, transfer = []) =>
+    new Promise((resolve) => {
+      worker ??= new Worker("worker.js")
+      worker.onmessage = (e) => resolve(e.data)
+      worker.onerror = (e) => resolve({ ok: false, error: e.message || "falha ao carregar o motor" })
+      worker.postMessage(msg, transfer)
+    })
+
+  // the photo's own light, when its EXIF has it: becomes the first choice
+  async function readScene(file) {
+    if (evSel.value === "exif") evSel.value = "13"
+    exifOpt.remove()
+    const res = await ask({ type: "scene", bytes: new Uint8Array(await file.arrayBuffer()) })
+    if (!res.ok || !res.scene.measured) return false
+    const ev = res.scene.ev100
+    exifOpt.text = `Da foto, pelo EXIF (EV ${ev.toFixed(1).replace(".", ",")})`
+    exifOpt.dataset.ev = String(ev)
+    evSel.prepend(exifOpt)
+    evSel.value = "exif"
+    $("#demoFlash").checked = res.scene.flashFired
+    return true
+  }
 
   async function load(file) {
     if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) {
@@ -21,6 +47,7 @@ export function start(cameras) {
       return
     }
     status.textContent = "Preparando a foto…"
+    const fromExif = await readScene(file)
     const bmp = await createImageBitmap(file, { imageOrientation: "from-image" })
     const k = Math.min(1, Math.sqrt(MAX_PIXELS / (bmp.width * bmp.height)))
     const c = new OffscreenCanvas(Math.round(bmp.width * k), Math.round(bmp.height * k))
@@ -29,7 +56,9 @@ export function start(cameras) {
     input = new Uint8Array(await (await c.convertToBlob({ type: "image/jpeg", quality: 0.95 })).arrayBuffer())
     $("#dropText").textContent = `${file.name} · ${c.width}×${c.height}`
     $("#run").disabled = false
-    status.textContent = "Pronto. Escolha a câmera e a luz, e toque em Revelar."
+    status.textContent = fromExif
+      ? "Pronto. A luz da cena veio do EXIF da foto; dá para trocar. Toque em Revelar."
+      : "Pronto. A foto não tem EXIF de exposição: escolha a luz da cena e toque em Revelar."
   }
 
   async function run() {
@@ -39,12 +68,8 @@ export function start(cameras) {
     const cam = cameras.find((c) => c.id === sel.value)
     status.textContent = `Revelando como ${cam.name}…`
     const profile = await fetch(`profiles/${cam.id}.json`).then((r) => r.text())
-    worker ??= new Worker("worker.js")
-    const res = await new Promise((resolve) => {
-      worker.onmessage = (e) => resolve(e.data)
-      worker.onerror = (e) => resolve({ ok: false, error: e.message || "falha ao carregar o motor" })
-      worker.postMessage({ bytes: input.slice(), profile, ev: Number($("#demoEv").value), flash: $("#demoFlash").checked, maxPixels: MAX_PIXELS })
-    })
+    const ev = evSel.value === "exif" ? Number(exifOpt.dataset.ev) : evSel.value === "" ? NaN : Number(evSel.value)
+    const res = await ask({ type: "render", bytes: input.slice(), profile, ev, flash: $("#demoFlash").checked, maxPixels: MAX_PIXELS })
     busy = false
     $("#run").disabled = false
     if (!res.ok) {
@@ -57,7 +82,7 @@ export function start(cameras) {
     $("#demoImg").hidden = false
     $("#demoPlaceholder").hidden = true
     const i = res.info
-    $("#demoExpo").textContent = `${cam.name} · ${i.width}×${i.height} · ISO ${i.iso} · ${shutter(i.shutterS)} · f/${i.fNumber} · erro ${i.errorStops >= 0 ? "+" : ""}${i.errorStops} EV · ${i.note}`
+    $("#demoExpo").textContent = `${cam.name} · ${i.width}×${i.height} · ISO ${i.iso} · ${shutter(i.shutterS)} · f/${i.fNumber} · cena EV ${i.sceneEv100.toFixed(1)} · erro ${i.errorStops >= 0 ? "+" : ""}${i.errorStops} EV · ${i.note}`
     const save = $("#demoSave")
     save.href = lastUrl
     save.download = `vintage-camera-${cam.id}.jpg`
