@@ -29,7 +29,7 @@ export const cameras = [
       ["Foco", "fixo; distância mínima não confirmada (o briefing cita ~5 pés pelo manual)", "—", "manual sem camada de texto; não lido", "baixa"],
     ],
     params: {
-      format: { aspect: 1.0, basis: "fact", note: "6×6 cm" },
+      format: { aspect: 1.0, frameMm: [56, 56], basis: "fact", note: "6×6 cm (quadro útil ~56×56 mm)" },
       optics: { focalMm: 80, fNumber: 13, fixedFocus: true, basis: "approximation", note: "f/11–f/16 nas fontes; f/13 no meio da faixa" },
       exposure: { mode: "fixed", shutterS: 1 / 38, filmIso: 100, latitude: { over: 3.0, under: 1.5 }, basis: "approximation", note: "1/35–1/40 s; ISO 100 = negativo P&B moderno de rolo médio; latitude tuned" },
       flash: { type: "bulb-external", guideNumber: 0, basis: "fact", note: "acessório externo: o app usa o flash real do celular e marca a foto como 'com flash'" },
@@ -57,7 +57,7 @@ export const cameras = [
       ["Flash", "soquete para flashcube; o avanço do filme gira o cubo", "I1, briefing", '"flashcube socket"', "média"],
     ],
     params: {
-      format: { aspect: 1.0, basis: "fact", note: "28×28 mm" },
+      format: { aspect: 1.0, frameMm: [28, 28], basis: "fact", note: "28×28 mm" },
       optics: { focalMm: 43, fNumber: 11, fixedFocus: true, basis: "fact" },
       exposure: { mode: "fixed", shutterS: 1 / 90, shutterFlashS: 1 / 40, filmIso: 100, latitude: { over: 2.5, under: 1.3 }, basis: "fact", note: "ISO 100 para negativo colorido atual em 126 (latitude tuned)" },
       flash: { type: "flashcube", shotsPerCube: 4, basis: "fact", note: "4 disparos por cubo; o app conta e gira o cubo a cada foto com flash" },
@@ -87,7 +87,7 @@ export const cameras = [
       ["Flash", "sem flash embutido no modelo padrão (barra de flash externa)", "briefing", "não confirmado em fonte lida", "média"],
     ],
     params: {
-      format: { aspect: 1.0, frame: "sx70", basis: "fact", note: "imagem ~79×79 mm em moldura branca com base larga" },
+      format: { aspect: 1.0, frame: "sx70", frameMm: [79, 79], basis: "fact", note: "imagem ~79×79 mm em moldura branca com base larga" },
       optics: { focalMm: 116, fNumber: 8, fixedFocus: false, minFocusM: 0.264, basis: "fact" },
       exposure: { mode: "auto", shutterRangeS: [1 / 175, 10], apertureRange: [8, 22], filmIso: 160, calibratedIso: 100, wheelDefaultStops: -0.333, basis: "fact", note: "ISO 160 numa câmera de ISO 100 dá +2/3 EV; a roda vem 1/3 para darken como manda a Polaroid → resultado +1/3 EV (cada marca vale 1/3 EV: approximation)" },
       flash: { type: "none", basis: "fact" },
@@ -116,7 +116,7 @@ export const cameras = [
       ["Flash", "por sapata, sem flash embutido", "briefing", "não confirmado em fonte lida", "média"],
     ],
     params: {
-      format: { aspect: 1.5, basis: "fact", note: "24×36 mm" },
+      format: { aspect: 1.5, frameMm: [36, 24], basis: "fact", note: "24×36 mm" },
       optics: { focalMm: 32, fNumber: 2.8, fixedFocus: false, zones: [0.8, 1.5, 3, 1e9], basis: "fact" },
       exposure: { mode: "auto", shutterRangeS: [1 / 500, 2], apertureRange: [2.8, 16], filmIso: 200, latitude: { over: 3, under: 1.5 }, basis: "fact", note: "ISO 200 = negativo colorido de consumo (escolha do app, dentro de 25–400)" },
       flash: { type: "hotshoe-external", basis: "fact" },
@@ -182,7 +182,7 @@ export const cameras = [
       ["Página do fabricante", "não lida (HTTP 429)", "—", "pendente", "—"],
     ],
     params: {
-      format: { aspect: 1.5, basis: "fact" },
+      format: { aspect: 1.5, frameMm: [36, 24], basis: "fact", note: "35 mm, 24×36 mm" },
       optics: { focalMm: 31, fNumber: 10.5, fixedFocus: true, sharpRangeM: [1.0, 4.0], basis: "approximation" },
       exposure: { mode: "fixed", shutterS: 1 / 120, filmIso: 800, latitude: { over: 3.5, under: 1.2 }, basis: "approximation", note: "dentro das faixas da review; latitude tuned" },
       flash: { type: "built-in", rangeM: 3.5, basis: "approximation" },
@@ -213,7 +213,7 @@ export const cameras = [
       ["Anos de produção", "não confirmados em fonte lida", "—", "PDF técnico acima de 10 MB", "—"],
     ],
     params: {
-      format: { aspect: 1.5, basis: "fact" },
+      format: { aspect: 1.5, frameMm: [36, 24], basis: "fact", note: "35 mm, 24×36 mm" },
       optics: { focalMm: 38, fNumber: 2.8, fixedFocus: false, minFocusM: 0.7, basis: "fact" },
       exposure: { mode: "auto", shutterRangeS: [1 / 500, 1], apertureRange: [2.8, 16], filmIso: 400, latitude: { over: 3, under: 1.5 }, basis: "fact", note: "ISO 400 escolhido pelo app (dentro de DX 25–5000)" },
       flash: { type: "built-in", rangeM: 3 * Math.sqrt(4), recycleS: 3.5, basis: "derived", note: "0,7–3 m com ISO 100 → ×√(400/100) = 6 m com ISO 400" },
@@ -241,7 +241,7 @@ export const cameras = [
       ["Release e manual Olympus", "inacessíveis (DNS / 403)", "—", "pendente", "—"],
     ],
     params: {
-      format: { aspect: 1.5, basis: "fact" },
+      format: { aspect: 1.5, frameMm: [36, 24], basis: "fact", note: "35 mm, 24×36 mm" },
       optics: { focalMm: 35, fNumber: 2.8, fixedFocus: false, minFocusM: 0.35, basis: "fact" },
       exposure: { mode: "auto", shutterRangeS: [1 / 1000, 4], apertureRange: [2.8, 11], filmIso: 400, latitude: { over: 3, under: 1.5 }, basis: "approximation" },
       flash: { type: "built-in", rangeM: 4.0, basis: "tuned", note: "alcance real não confirmado (manual inacessível)" },

@@ -36,29 +36,31 @@ class RenderOptions {
 }
 
 class RenderResult {
-  RenderResult(this.image, this.exposure, this.size);
+  RenderResult(this.image, this.exposure, this.size, {this.shakePx = 0});
   final img.Image image;
   final ExposureResult exposure;
   final (int, int) size;
+
+  /// length of the hand-shake streak applied, in pixels of [size]
+  final double shakePx;
 }
 
 // ── float RGB buffer ─────────────────────────────────────────────────────────
 
 class Buf {
-  Buf(this.w, this.h)
-      : r = Float32List(w * h),
-        g = Float32List(w * h),
-        b = Float32List(w * h);
+  Buf(this.w, this.h) : r = Float32List(w * h), g = Float32List(w * h), b = Float32List(w * h);
   final int w, h;
   final Float32List r, g, b;
   int get n => w * h;
   List<Float32List> get ch => [r, g, b];
 }
 
-final Float32List _toLinear = Float32List.fromList(List.generate(256, (i) {
-  final c = i / 255;
-  return c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
-}));
+final Float32List _toLinear = Float32List.fromList(
+  List.generate(256, (i) {
+    final c = i / 255;
+    return c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
+  }),
+);
 
 double _toGamma(double c) {
   if (c <= 0) return 0;
@@ -108,7 +110,12 @@ img.Image fitLongEdge(img.Image src, int longEdge, int maxPixels) {
   final px = src.width * src.height * scale * scale;
   if (px > maxPixels) scale *= math.sqrt(maxPixels / px);
   if (scale >= 1) return src;
-  return img.copyResize(src, width: (src.width * scale).round(), height: (src.height * scale).round(), interpolation: img.Interpolation.average);
+  return img.copyResize(
+    src,
+    width: (src.width * scale).round(),
+    height: (src.height * scale).round(),
+    interpolation: img.Interpolation.average,
+  );
 }
 
 Buf toLinear(img.Image src) {
@@ -289,6 +296,46 @@ void flashCoverage(Buf s, FlashParams f) {
 }
 
 // ── tone and colour (display values 0–1) ────────────────────────────────────
+
+// ── hand shake ───────────────────────────────────────────────────────────────
+// The handheld rule of thumb: at 1/(35 mm equivalent focal length) the shake
+// streak is about the 0.03 mm circle of confusion of a 35 mm frame (36 mm
+// long side). The streak grows linearly with the shutter time from there,
+// capped at 5% of the long side (a real 10 s handheld frame is a smear; the
+// cap and the linear growth are tuned, not measured). The phone's capture is
+// taken as sharp, and flash freezes the subject, so neither adds shake.
+
+/// Streak length in pixels for [shutterS] on a picture [longEdgePx] long.
+double shakeBlurPx(CameraProfile p, double shutterS, int longEdgePx) {
+  final f = p.equivFocalMm;
+  if (f == null || p.isVideo || shutterS <= 0) return 0;
+  final mm = 0.03 * f * shutterS; // on the 36 mm side of a 35 mm frame
+  final px = mm / 36 * longEdgePx;
+  return math.min(px, 0.05 * longEdgePx);
+}
+
+/// Smears [s] along a straight line of [px] pixels at an angle drawn from
+/// [seed] (mostly horizontal, as hands shake more side to side).
+void handShake(Buf s, double px, int seed) {
+  if (px < 1) return;
+  final rng = Rng(seed * 7919 + 17);
+  final a = (rng.next() - 0.5) * math.pi * 0.6; // ±54° from horizontal
+  final dx = math.cos(a), dy = math.sin(a);
+  final taps = math.min(32, px.ceil() + 1);
+  for (final c in s.ch) {
+    final src = Float32List.fromList(c);
+    for (var y = 0; y < s.h; y++) {
+      for (var x = 0; x < s.w; x++) {
+        var acc = 0.0;
+        for (var k = 0; k < taps; k++) {
+          final t = (k / (taps - 1) - 0.5) * px;
+          acc += _sample(src, s.w, s.h, x + dx * t, y + dy * t);
+        }
+        c[y * s.w + x] = acc / taps;
+      }
+    }
+  }
+}
 
 double toneCurve(Tone t, double v) {
   // contrast around middle grey of the print
@@ -613,10 +660,26 @@ List<double> sx70DevelopMatrix(double t) {
   final lift = (1 - e) * 0.32;
   final r = contrast * (0.55 + 0.45 * e), g = contrast * (0.78 + 0.22 * e), b = contrast;
   return [
-    r, 0, 0, 0, (lift * 0.55) * 255,
-    0, g, 0, 0, (lift * 0.95) * 255,
-    0, 0, b, 0, (lift * 1.05) * 255,
-    0, 0, 0, 1, 0,
+    r,
+    0,
+    0,
+    0,
+    (lift * 0.55) * 255,
+    0,
+    g,
+    0,
+    0,
+    (lift * 0.95) * 255,
+    0,
+    0,
+    b,
+    0,
+    (lift * 1.05) * 255,
+    0,
+    0,
+    0,
+    1,
+    0,
   ];
 }
 
@@ -628,8 +691,8 @@ RenderResult renderPhoto(img.Image capture, CameraProfile p, RenderOptions o) {
   final long = p.isVideo
       ? 640
       : p.isDigital
-          ? math.max(p.sensor!.width, p.sensor!.height)
-          : p.maxLongEdge;
+      ? math.max(p.sensor!.width, p.sensor!.height)
+      : p.maxLongEdge;
   frame = fitLongEdge(frame, long, o.maxPixels);
   var s = toLinear(frame);
 
@@ -643,6 +706,8 @@ RenderResult renderPhoto(img.Image capture, CameraProfile p, RenderOptions o) {
     }
   }
   if (exposure.flash) flashCoverage(s, p.flash);
+  final shakePx = exposure.flash ? 0.0 : shakeBlurPx(p, exposure.shutterS, math.max(s.w, s.h));
+  handShake(s, shakePx, o.seed);
   // lens
   s = lensGeometry(s, p.lens);
   edgeSoftness(s, p.lens);
@@ -676,7 +741,7 @@ RenderResult renderPhoto(img.Image capture, CameraProfile p, RenderOptions o) {
   }
   var out = img.Image.fromBytes(width: s.w, height: s.h, bytes: bytes.buffer, numChannels: 3);
   if (p.frame == 'sx70' && o.withFrame) out = sx70Frame(out);
-  return RenderResult(out, exposure, (s.w, s.h));
+  return RenderResult(out, exposure, (s.w, s.h), shakePx: shakePx);
 }
 
 /// JPEG bytes of a result, at the camera's own quality for the digital ones

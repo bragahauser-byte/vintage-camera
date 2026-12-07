@@ -7,8 +7,12 @@
   "accessed": "2026-12-07",
   "format": {
     "aspect": 1,
+    "frameMm": [
+      56,
+      56
+    ],
     "basis": "fact",
-    "note": "6×6 cm"
+    "note": "6×6 cm (quadro útil ~56×56 mm)"
   },
   "optics": {
     "focalMm": 80,

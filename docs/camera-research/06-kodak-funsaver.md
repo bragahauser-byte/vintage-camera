@@ -21,7 +21,7 @@ Arquivo: [`parameters/kodak-funsaver.json`](parameters/kodak-funsaver.json). Ori
 
 | Bloco | basis | Nota |
 |---|---|---|
-| `format` | fact |  |
+| `format` | fact | 35 mm, 24×36 mm |
 | `optics` | approximation |  |
 | `exposure` | approximation | dentro das faixas da review; latitude tuned |
 | `flash` | approximation |  |

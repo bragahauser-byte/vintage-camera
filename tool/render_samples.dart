@@ -102,7 +102,7 @@ Future<void> main(List<String> args) async {
         RenderOptions(scene: SceneLight(ev100: s.ev, measured: true, flashFired: s.flash), flash: s.flash, seed: 7),
       );
       File('${dir.path}/${p.id}.jpg').writeAsBytesSync(encodeResult(p, r.image));
-      renders.add({'camera': p.id, 'ms': sw.elapsedMilliseconds, 'size': [r.size.$1, r.size.$2], ...r.exposure.toJson()});
+      renders.add({'camera': p.id, 'ms': sw.elapsedMilliseconds, 'size': [r.size.$1, r.size.$2], 'shakePx': (r.shakePx * 10).round() / 10, ...r.exposure.toJson()});
       stdout.writeln('${s.id.padRight(18)} ${p.id.padRight(22)} ${sw.elapsedMilliseconds} ms  ${r.exposure.note}');
     }
     (log['scenes'] as List).add({'id': s.id, 'label': s.label, 'ev100': s.ev, 'flash': s.flash, 'renders': renders});

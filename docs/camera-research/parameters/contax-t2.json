@@ -7,7 +7,12 @@
   "accessed": "2026-12-07",
   "format": {
     "aspect": 1.5,
-    "basis": "fact"
+    "frameMm": [
+      36,
+      24
+    ],
+    "basis": "fact",
+    "note": "35 mm, 24×36 mm"
   },
   "optics": {
     "focalMm": 38,

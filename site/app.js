@@ -88,7 +88,7 @@ function renderGallery() {
   $("#imgBefore").alt = `${s.label}, original`
   $("#tagCam").textContent = c.name.replace(/ \/.*$/, "")
   $("#expo").textContent =
-    `${s.label} · ISO ${r.iso} · ${shutter(r.shutterS)} · f/${r.fNumber} · erro de exposição ${signed(r.errorStops)} EV · visível na cópia ${signed(r.visibleStops)} EV · ${r.note}`
+    `${s.label} · ISO ${r.iso} · ${shutter(r.shutterS)} · f/${r.fNumber} · erro de exposição ${signed(r.errorStops)} EV · visível na cópia ${signed(r.visibleStops)} EV${r.shakePx >= 1 ? ` · tremido de mão ${Math.round(r.shakePx)} px` : ""} · ${r.note}`
   $("#grid").replaceChildren(...[{ id: "00-original", name: "Original" }, ...cameras].map((k) =>
     el("button", { "aria-selected": String(k.id === state.cam), on: { click: () => k.id !== "00-original" && selectCam(k.id) } },
       el("img", { src: img(s.id, k.id, true), alt: "", loading: "lazy" }), el("span", {}, k.name))))

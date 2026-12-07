@@ -23,7 +23,7 @@ Arquivo: [`parameters/brownie-hawkeye-flash.json`](parameters/brownie-hawkeye-fl
 
 | Bloco | basis | Nota |
 |---|---|---|
-| `format` | fact | 6×6 cm |
+| `format` | fact | 6×6 cm (quadro útil ~56×56 mm) |
 | `optics` | approximation | f/11–f/16 nas fontes; f/13 no meio da faixa |
 | `exposure` | approximation | 1/35–1/40 s; ISO 100 = negativo P&B moderno de rolo médio; latitude tuned |
 | `flash` | fact | acessório externo: o app usa o flash real do celular e marca a foto como 'com flash' |

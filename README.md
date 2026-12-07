@@ -73,7 +73,7 @@ Há uma ficha por câmera em [`docs/camera-research/`](docs/camera-research/) e 
 ## Testes
 
 ```
-flutter test     # 37 testes
+flutter test     # 41 testes
 dart analyze     # sem problemas
 ```
 
@@ -86,6 +86,7 @@ dart analyze     # sem problemas
   - o grão tem o tamanho de um grão, não de uma mancha;
   - as digitais fecham o diafragma no sol forte;
   - a Handycam nunca usa tempo maior que 1/60 s;
+  - o tremido segue a regra de 1/distância focal e não aparece com flash;
   - o negativo muito subexposto sai turvo, não preto.
 
 Os testes verificam comportamento, não fidelidade. Fidelidade só se prova comparando com fotos feitas nas câmeras reais, e isso ainda não foi feito (ver limitações).
@@ -111,7 +112,7 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
 
 - **Calibração a olho:** curvas de tom, cor, vinheta e grão foram ajustadas visualmente (`tuned`). Nada foi medido contra fotos das câmeras reais.
 - **Sem RAW:** o plugin `camera` não expõe RAW, então o motor parte do JPEG do celular.
-- **Flash sem distância:** a queda de luz com a distância não é simulada, porque a foto não traz a distância de cada ponto. O tremido de mão em tempos longos também não é simulado.
+- **Flash sem distância:** a queda de luz com a distância não é simulada, porque a foto não traz a distância de cada ponto. O tremido de mão em tempos longos é simulado por uma regra prática (1/distância focal), não por medição; o movimento do assunto não é simulado.
 - **Handycam:** o padrão regional do CCD-TR55 (NTSC ou PAL) não foi confirmado. O app usa NTSC.
 - **Fotos sem EXIF:** quando a foto importada não tem EXIF, o app a considera bem exposta e avisa.
 
