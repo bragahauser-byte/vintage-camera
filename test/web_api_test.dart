@@ -58,4 +58,18 @@ void main() {
     final json = File('docs/camera-research/parameters/contax-t2.json').readAsStringSync();
     expect(() => renderBytes(Uint8List.fromList([1, 2, 3]), json), throwsFormatException);
   });
+
+  test('exposure for the live preview matches the finished picture', () {
+    final json = File('docs/camera-research/parameters/kodak-funsaver.json').readAsStringSync();
+    final dark = jsonDecode(exposureJson(json, ev100: 6)) as Map<String, dynamic>;
+    final out = renderBytes(jpeg, json, ev100: 6);
+    final info = jsonDecode(out.toJson()) as Map<String, dynamic>;
+    expect(dark['visibleStops'], info['visibleStops']);
+    expect(dark['iso'], 800);
+    expect((dark['visibleStops'] as num) < 0, isTrue);
+    expect((dark['shakePx1000'] as num) >= 0, isTrue);
+    final unknown = jsonDecode(exposureJson(json)) as Map<String, dynamic>;
+    expect(unknown['errorStops'], 0);
+    expect(unknown['measured'], false);
+  });
 }
