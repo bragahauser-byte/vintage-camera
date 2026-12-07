@@ -1,0 +1,10 @@
+# Text files are stored with LF in the repository and checked out with LF
+# on every OS, so generated files (profiles, docs) diff cleanly between
+# Windows and the Linux CI.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ttf binary
+*.otf binary
