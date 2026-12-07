@@ -12,13 +12,16 @@ import 'profile.dart';
 import 'scene_exif.dart';
 
 class EngineOutput {
-  EngineOutput(this.jpeg, this.exposure, this.width, this.height, this.scene);
+  EngineOutput(this.jpeg, this.exposure, this.width, this.height, this.scene, {this.shakePx = 0});
   final Uint8List jpeg;
   final ExposureResult exposure;
   final int width, height;
 
   /// the scene light the render was made for (from the host or the EXIF)
   final SceneLight scene;
+
+  /// hand-shake streak applied, in pixels
+  final double shakePx;
 
   /// what a host shows next to the picture
   String toJson() => jsonEncode({
@@ -27,6 +30,7 @@ class EngineOutput {
     'sceneEv100': scene.ev100,
     'measured': scene.measured,
     'flashFired': scene.flashFired,
+    'shakePx': (shakePx * 10).round() / 10,
     ...exposure.toJson(),
   });
 }
@@ -57,5 +61,5 @@ EngineOutput renderBytes(
     p,
     RenderOptions(scene: scene, flash: fired, seed: seed, maxPixels: maxPixels),
   );
-  return EngineOutput(encodeResult(p, r.image), r.exposure, r.image.width, r.image.height, scene);
+  return EngineOutput(encodeResult(p, r.image), r.exposure, r.image.width, r.image.height, scene, shakePx: r.shakePx);
 }
