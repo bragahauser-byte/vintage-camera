@@ -1,0 +1,48 @@
+name: Deploy preview to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - tool/site/**
+      - tool/web_engine/**
+      - lib/engine/**
+      - docs/camera-research/**
+      - .github/workflows/deploy-pages.yml
+  workflow_dispatch:
+
+# only what Pages needs: read the code, publish, prove who is publishing
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the preview (page, samples, profiles, camera sheets)
+        run: node tool/site/build.mjs dist/site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,59 @@
+// Builds the web preview into dist/site:
+//   node tool/site/build.mjs [outDir]
+// Copies site/ (page, styles, scripts, samples), the ten camera profiles, and
+// a cameras.json made from the research sheets (spec tables with source and
+// confidence), so the page never restates a fact the research does not hold.
+// The engine (engine.js) is compiled separately with dart compile js.
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
+
+const root = fileURLToPath(new URL("../../", import.meta.url))
+const out = process.argv[2] ?? join(root, "dist/site")
+const research = join(root, "docs/camera-research")
+
+rmSync(out, { recursive: true, force: true })
+mkdirSync(out, { recursive: true })
+cpSync(join(root, "site"), out, { recursive: true })
+mkdirSync(join(out, "profiles"), { recursive: true })
+
+const order = [
+  "brownie-hawkeye-flash", "instamatic-104", "polaroid-sx70", "lomo-lc-a", "sony-ccd-tr55",
+  "kodak-funsaver", "contax-t2", "olympus-mju-ii", "canon-sd1000", "fujifilm-f30",
+]
+const sheets = readdirSync(research).filter((f) => /^\d\d-.*\.md$/.test(f))
+
+const cameras = order.map((id) => {
+  const profile = JSON.parse(readFileSync(join(research, "parameters", `${id}.json`), "utf8"))
+  cpSync(join(research, "parameters", `${id}.json`), join(out, "profiles", `${id}.json`))
+  const sheet = sheets.find((f) => f.slice(3, -3) === id)
+  const md = readFileSync(join(research, sheet), "utf8")
+  // "## Especificação" table: | Item | Valor | Fonte | Evidência | Confiança |
+  const spec = []
+  const block = md.split("## Especificação")[1]?.split("\n## ")[0] ?? ""
+  for (const line of block.split("\n")) {
+    const cells = line.split("|").slice(1, -1).map((c) => c.trim())
+    if (cells.length < 5 || cells[0] === "Item" || /^-+$/.test(cells[0])) continue
+    if (cells[4] === "—") continue // not confirmed in a source that could be read
+    spec.push({ item: cells[0], value: cells[1], confidence: cells[4] })
+  }
+  return {
+    id,
+    name: profile.name,
+    decade: profile.decade,
+    technology: profile.technology,
+    aspect: profile.format.aspect,
+    frame: profile.format.frame ?? null,
+    video: profile.format.video === true,
+    digital: Boolean(profile.sensor),
+    exposure: profile.exposure.mode,
+    filmIso: profile.exposure.filmIso ?? null,
+    isoRange: profile.exposure.isoRange ?? null,
+    flash: profile.flash?.type ?? "none",
+    sheet: `https://github.com/bragahauser-byte/vintage-camera/blob/main/docs/camera-research/${sheet}`,
+    spec,
+  }
+})
+writeFileSync(join(out, "cameras.json"), JSON.stringify(cameras, null, 1))
+writeFileSync(join(out, ".nojekyll"), "")
+console.log(`site → ${out} (${cameras.length} cameras)`)

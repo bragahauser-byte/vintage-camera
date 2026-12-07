@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vintage Camera — prévia</title>
+  <meta name="description" content="Dez câmeras históricas, de uma Brownie dos anos 1950 a uma compacta CCD dos anos 2000, recriadas por um motor de imagem baseado nas especificações reais de cada uma.">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#">Vintage Camera</a>
+    <nav>
+      <a href="#cameras">Câmeras</a>
+      <a href="#galeria">Galeria</a>
+      <a href="#motor">Motor</a>
+      <a href="#estado">Estado</a>
+      <a class="gh" href="https://github.com/bragahauser-byte/vintage-camera">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="notice"><span class="dot"></span>Prévia visual. O app de câmera para celular está em desenvolvimento; esta página mostra o motor de imagem que já existe.</p>
+      <h1>Dez câmeras que já existiram,<br>dentro de uma.</h1>
+      <p class="lede">De uma Kodak Brownie dos anos 1950 a uma compacta digital CCD dos anos 2000. Cada câmera tem um perfil com as especificações reais dela, como formato, lente, obturador, filme ou sensor e flash. O motor decide a imagem a partir disso. Uma câmera de exposição fixa erra a luz como a original errava, e uma digital sobe o ISO e ganha ruído como a original ganhava.</p>
+      <div class="hero-strip" id="heroStrip" aria-hidden="true"></div>
+    </section>
+
+    <section id="cameras">
+      <div class="head">
+        <h2>A coleção</h2>
+        <p>Toque numa câmera para ver a ficha técnica. Cada dado tem a fonte e o nível de confiança na <a href="https://github.com/bragahauser-byte/vintage-camera/tree/main/docs/camera-research">pesquisa</a>.</p>
+      </div>
+      <div class="cams" id="cams" role="list"></div>
+      <article class="sheet" id="sheet" aria-live="polite"></article>
+    </section>
+
+    <section id="galeria">
+      <div class="head">
+        <h2>Galeria</h2>
+        <p>Sete cenas processadas pelo motor nas dez câmeras. Arraste a divisória para comparar com o original.</p>
+      </div>
+      <div class="pills" id="scenes" role="tablist" aria-label="Cena"></div>
+      <div class="pills cams-pills" id="camPills" role="tablist" aria-label="Câmera"></div>
+      <figure class="viewer">
+        <div class="compare" id="compare">
+          <img id="imgAfter" alt="">
+          <div class="before" id="beforeWrap"><img id="imgBefore" alt=""></div>
+          <input type="range" min="0" max="100" value="50" id="split" aria-label="Divisória entre original e câmera">
+          <span class="tag tag-l">Original</span><span class="tag tag-r" id="tagCam"></span>
+        </div>
+        <figcaption id="expo"></figcaption>
+      </figure>
+      <h3 class="sub">A mesma cena nas dez câmeras</h3>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section id="motor">
+      <div class="head">
+        <h2>Como o motor funciona</h2>
+        <p>Dart puro, sem dependência de plataforma. O mesmo código roda no app, num isolate, e compila para JavaScript.</p>
+      </div>
+      <ol class="steps">
+        <li><b>Luz da cena</b>EV100 lido do EXIF da captura do celular.</li>
+        <li><b>Exposição da época</b>Fixa, automática dentro da faixa do obturador e do diafragma, ou ISO automático nas digitais. Latitude do negativo.</li>
+        <li><b>Formato</b>Recorte e resolução da época: 6×6, 126 quadrado, 35 mm 3:2, 4:3 do CCD, Polaroid integral.</li>
+        <li><b>Lente</b>Distorção, aberração cromática, bordas macias, vinheta e cobertura do flash.</li>
+        <li><b>Sensor ou filme</b>Ruído de CCD por ISO com redução de ruído; grão no tamanho do negativo; cópia turva quando o negativo é fino.</li>
+        <li><b>Tom e cor</b>Curva com pé e ombro, saturação, dominantes e desbotamento por perfil.</li>
+        <li><b>Saída</b>Nitidez, banda de luma/croma do Video8 (YIQ), moldura e revelação da SX-70, JPEG na qualidade da câmera.</li>
+      </ol>
+      <p class="note">Os valores de cada perfil vêm com um campo <code>basis</code>: <code>fact</code> (fonte), <code>derived</code>, <code>approximation</code> ou <code>tuned</code> (calibrado a olho). Curvas de tom, cor, vinheta e grão ainda são <code>tuned</code>: o motor foi testado quanto ao comportamento (32 testes), não quanto à fidelidade contra fotos das câmeras reais.</p>
+    </section>
+
+    <section id="estado">
+      <div class="head"><h2>Estado do projeto</h2></div>
+      <div class="status">
+        <div><h3>Pronto</h3><ul>
+          <li>Pesquisa técnica das dez câmeras, com fonte e confiança</li>
+          <li>Perfis de parâmetros gerados de uma fonte única</li>
+          <li>Motor de imagem e exposição, testado</li>
+          <li>Galeria das sete cenas nas dez câmeras (esta página)</li>
+        </ul></div>
+        <div><h3>Em desenvolvimento: app para celular</h3><ul>
+          <li>Visor, grade 3×3, foco por toque, zoom, painéis</li>
+          <li>Captura real com preview ao vivo filtrado (GPU)</li>
+          <li>Importar fotos do aparelho e reprocessar</li>
+          <li>Galeria com antes/depois e metadados</li>
+          <li>Vídeo Video8 e revelação animada da SX-70</li>
+        </ul></div>
+      </div>
+      <p class="note">Roadmap completo e limitações conhecidas no <a href="https://github.com/bragahauser-byte/vintage-camera#roadmap">README</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p><b>Fotos das cenas 01 a 06:</b> Carol M. Highsmith, Biblioteca do Congresso dos EUA, em domínio público (LCCN 2013630348, 2011633904, 2011634607, 2011631571), via Wikimedia Commons. As cenas 05 e 06 são a mesma foto da 04, processada como se tivesse sido feita com menos luz. A carta da cena 07 é desenhada pelo script de amostras do projeto.</p>
+    <p>Marcas e nomes de câmeras pertencem aos seus donos e são usados só para identificar os modelos recriados. Projeto independente, sem relação com os fabricantes.</p>
+    <p><a href="https://github.com/bragahauser-byte/vintage-camera">github.com/bragahauser-byte/vintage-camera</a> · <a href="https://bragahouser.com.br">Gabriel Braga</a></p>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

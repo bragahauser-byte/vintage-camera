@@ -4,6 +4,10 @@ App de câmera para celular (Flutter) que fotografa e filma como dez câmeras hi
 
 A ideia não é aplicar filtros com o nome de uma câmera. Cada câmera tem um perfil com as especificações que ela tinha de fato: formato, lente, obturador, abertura, filme ou sensor, flash. O motor decide a imagem a partir disso. Uma câmera de exposição fixa erra a luz como a original errava, e uma digital sobe o ISO e ganha ruído como a original ganhava.
 
+**Prévia visual:** https://bragahauser-byte.github.io/vintage-camera/
+
+Uma página com as dez câmeras, a ficha técnica de cada uma e uma galeria de sete cenas processadas pelo motor, com comparação antes/depois. É uma demonstração do motor de imagem: o app para celular ainda não existe (ver abaixo).
+
 ## Estado atual
 
 | Parte | Estado |
@@ -15,6 +19,7 @@ A ideia não é aplicar filtros com o nome de uma câmera. Cada câmera tem um p
 | Interface (visor, grade, foco, zoom, painéis, seleção de câmera) | **não implementada**: `lib/main.dart` ainda é o app inicial do Flutter |
 | Captura real pela câmera do aparelho e preview ao vivo filtrado | **não implementados** |
 | Importação de fotos, galeria, vídeo Video8, revelação da SX-70 na tela | **não implementados** (o motor já processa a imagem; falta o app em volta) |
+| Prévia Web (GitHub Pages): coleção, fichas e galeria | publicada |
 | Execução em emulador ou aparelho | SDK Android 36 instalado; o aparelho virtual ainda não foi criado |
 
 Ou seja: o que existe hoje é o núcleo (pesquisa, perfis e motor). O aplicativo que o usuário usa ainda vai ser construído.
@@ -68,7 +73,7 @@ Há uma ficha por câmera em [`docs/camera-research/`](docs/camera-research/) e 
 ## Testes
 
 ```
-flutter test     # 28 testes
+flutter test     # 32 testes
 dart analyze     # sem problemas
 ```
 
@@ -124,6 +129,17 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
 6. Galeria por câmera e data, com original × processada, antes/depois, metadados e histórico.
 7. Vídeo: Video8 da Handycam e revelação animada da SX-70.
 8. Validação A/B com fotos de câmeras reais (ΔE2000 na carta de cor), para trocar valores `tuned` por medidos.
+
+## Prévia Web
+
+- **Código:** `site/` contém a página, os estilos e o script.
+- **Build:** `node tool/site/build.mjs` monta `dist/site` com:
+  - os perfis;
+  - um `cameras.json`, gerado a partir das tabelas de especificação das fichas de pesquisa, de modo que a página não afirma nada que a pesquisa não sustente;
+  - as amostras.
+- **Publicação:** o workflow `.github/workflows/deploy-pages.yml` publica no GitHub Pages a cada mudança relevante na `main`. Só o artefato de `dist/site` é publicado.
+- **Fotos das cenas 01 a 06:** Carol M. Highsmith, Biblioteca do Congresso dos EUA, em **domínio público**, via Wikimedia Commons (LCCN 2013630348, 2011633904, 2011634607, 2011631571). Estão em `site/samples/` só para a prévia e **não** fazem parte do app.
+- **Cena 07:** a carta é desenhada pelo script de amostras.
 
 ## Licença
 

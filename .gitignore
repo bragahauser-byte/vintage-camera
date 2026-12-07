@@ -53,3 +53,6 @@ app.*.map.json
 key.properties
 *.jks
 *.keystore
+
+# web preview build output
+/dist/
