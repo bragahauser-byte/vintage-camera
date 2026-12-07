@@ -1,0 +1,105 @@
+{
+  "id": "fujifilm-f30",
+  "name": "Fujifilm FinePix F30",
+  "decade": "2000s",
+  "technology": "Compacta digital, Super CCD HR 1/1,7\"",
+  "version": 1,
+  "accessed": "2026-12-07",
+  "format": {
+    "aspect": 1.3333,
+    "basis": "fact"
+  },
+  "optics": {
+    "focalMm": 8,
+    "equivMm": 36,
+    "fNumber": 2.8,
+    "zoom": 3,
+    "basis": "fact"
+  },
+  "exposure": {
+    "mode": "auto",
+    "isoRange": [
+      100,
+      3200
+    ],
+    "shutterRangeS": [
+      0.0005,
+      15
+    ],
+    "basis": "fact"
+  },
+  "flash": {
+    "type": "built-in",
+    "rangeM": 6.5,
+    "basis": "tuned",
+    "note": "alcance do flash não lido em fonte"
+  },
+  "sensor": {
+    "type": "super-ccd-hr",
+    "width": 2848,
+    "height": 2136,
+    "noise": {
+      "lumaAtIso": {
+        "100": 0.003,
+        "400": 0.006,
+        "800": 0.01,
+        "1600": 0.022,
+        "3200": 0.04
+      },
+      "chromaRatio": 0.35,
+      "basis": "tuned",
+      "note": "ordem segue J1/J2: limpo até 800, salto em 1600–3200; croma bem controlado (J1)"
+    },
+    "noiseReduction": {
+      "startIso": 800,
+      "strength": 0.75,
+      "watercolor": true,
+      "basis": "tuned"
+    },
+    "highlightClip": 0.98,
+    "basis": "fact"
+  },
+  "jpeg": {
+    "quality": 90,
+    "basis": "approximation"
+  },
+  "render": {
+    "monochrome": false,
+    "tone": {
+      "contrast": 1.04,
+      "toe": 0.02,
+      "shoulder": 0.08,
+      "blackLift": 0,
+      "basis": "tuned"
+    },
+    "color": {
+      "saturation": 1.08,
+      "redBlueBoost": 0.12,
+      "tempShift": 0.035,
+      "tint": 0,
+      "tungstenWarmth": 0.5,
+      "basis": "tuned",
+      "note": "quente, vermelhos e azuis fortes (J1); diferente da SD1000"
+    },
+    "lens": {
+      "edgeBlur": 0.5,
+      "centerSharpRadius": 0.65,
+      "vignette": 0.08,
+      "vignetteSoftness": 0.8,
+      "distortion": 0.015,
+      "chromaticAberration": 0.5,
+      "basis": "tuned"
+    },
+    "sharpen": {
+      "amount": 0.55,
+      "radius": 1,
+      "edgeOnly": true,
+      "basis": "tuned",
+      "note": "realce de borda em alto contraste (J1)"
+    },
+    "detail": {
+      "maxLongEdge": 2848,
+      "basis": "fact"
+    }
+  }
+}

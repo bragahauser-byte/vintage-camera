@@ -1,0 +1,102 @@
+{
+  "id": "canon-sd1000",
+  "name": "Canon PowerShot SD1000 / Digital IXUS 70",
+  "decade": "2000s",
+  "technology": "Compacta digital, CCD 1/2,5\"",
+  "version": 1,
+  "accessed": "2026-12-07",
+  "format": {
+    "aspect": 1.3333,
+    "basis": "fact"
+  },
+  "optics": {
+    "focalMm": 5.8,
+    "equivMm": 35,
+    "fNumber": 2.8,
+    "zoom": 3,
+    "basis": "fact"
+  },
+  "exposure": {
+    "mode": "auto",
+    "isoRange": [
+      80,
+      1600
+    ],
+    "shutterRangeS": [
+      0.000667,
+      15
+    ],
+    "basis": "fact"
+  },
+  "flash": {
+    "type": "built-in",
+    "rangeM": 3.5,
+    "basis": "fact"
+  },
+  "sensor": {
+    "type": "ccd",
+    "width": 3072,
+    "height": 2304,
+    "noise": {
+      "lumaAtIso": {
+        "80": 0.004,
+        "200": 0.007,
+        "400": 0.016,
+        "800": 0.03,
+        "1600": 0.055
+      },
+      "chromaRatio": 0.7,
+      "basis": "tuned",
+      "note": "a curva segue a ordem descrita em D3; os valores não são medidos"
+    },
+    "noiseReduction": {
+      "startIso": 400,
+      "strength": 0.5,
+      "basis": "tuned"
+    },
+    "highlightClip": 0.97,
+    "basis": "fact"
+  },
+  "jpeg": {
+    "quality": 92,
+    "basis": "approximation",
+    "note": "Superfine; a tabela de quantização do DIGIC III não é conhecida"
+  },
+  "render": {
+    "monochrome": false,
+    "tone": {
+      "contrast": 1.06,
+      "toe": 0.02,
+      "shoulder": 0.06,
+      "blackLift": 0,
+      "basis": "tuned",
+      "note": "curva de vídeo/JPEG com clipping duro"
+    },
+    "color": {
+      "saturation": 1.05,
+      "tempShift": 0.03,
+      "tint": 0,
+      "basis": "tuned",
+      "note": "levemente quente (D3)"
+    },
+    "lens": {
+      "edgeBlur": 0.6,
+      "centerSharpRadius": 0.6,
+      "vignette": 0.1,
+      "vignetteSoftness": 0.8,
+      "distortion": 0.02,
+      "chromaticAberration": 0.7,
+      "basis": "tuned"
+    },
+    "sharpen": {
+      "amount": 0.25,
+      "radius": 0.8,
+      "basis": "tuned",
+      "note": "pouco realce: a câmera é macia de fábrica (D3)"
+    },
+    "detail": {
+      "maxLongEdge": 3072,
+      "basis": "fact"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "lomo-lc-a",
+  "name": "LOMO LC-A (original)",
+  "decade": "1980s",
+  "technology": "Filme 35 mm (135)",
+  "version": 1,
+  "accessed": "2026-12-07",
+  "format": {
+    "aspect": 1.5,
+    "basis": "fact",
+    "note": "24×36 mm"
+  },
+  "optics": {
+    "focalMm": 32,
+    "fNumber": 2.8,
+    "fixedFocus": false,
+    "zones": [
+      0.8,
+      1.5,
+      3,
+      1000000000
+    ],
+    "basis": "fact"
+  },
+  "exposure": {
+    "mode": "auto",
+    "shutterRangeS": [
+      0.002,
+      2
+    ],
+    "apertureRange": [
+      2.8,
+      16
+    ],
+    "filmIso": 200,
+    "latitude": {
+      "over": 3,
+      "under": 1.5
+    },
+    "basis": "fact",
+    "note": "ISO 200 = negativo colorido de consumo (escolha do app, dentro de 25–400)"
+  },
+  "flash": {
+    "type": "hotshoe-external",
+    "basis": "fact"
+  },
+  "render": {
+    "monochrome": false,
+    "tone": {
+      "contrast": 1.22,
+      "toe": 0.05,
+      "shoulder": 0.16,
+      "blackLift": 0.015,
+      "basis": "tuned"
+    },
+    "color": {
+      "saturation": 1.22,
+      "tempShift": 0,
+      "tint": 0,
+      "basis": "tuned",
+      "note": "saturação e contraste altos citados em fonte; valores tuned"
+    },
+    "lens": {
+      "edgeBlur": 1.6,
+      "centerSharpRadius": 0.5,
+      "vignette": 0.62,
+      "vignetteSoftness": 0.38,
+      "vignetteShape": "rect-rounded",
+      "distortion": 0.015,
+      "chromaticAberration": 0.8,
+      "basis": "tuned",
+      "note": "vinheta forte e de borda dura, não circular; sem medição"
+    },
+    "grain": {
+      "type": "film",
+      "amount": 0.07,
+      "size": 1,
+      "basis": "tuned"
+    },
+    "detail": {
+      "maxLongEdge": 3000,
+      "basis": "tuned"
+    }
+  }
+}

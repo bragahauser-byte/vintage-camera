@@ -1,0 +1,75 @@
+{
+  "id": "brownie-hawkeye-flash",
+  "name": "Kodak Brownie Hawkeye Flash Model",
+  "decade": "1950s",
+  "technology": "Filme 620 (rolo), caixa com lente menisco",
+  "version": 1,
+  "accessed": "2026-12-07",
+  "format": {
+    "aspect": 1,
+    "basis": "fact",
+    "note": "6×6 cm"
+  },
+  "optics": {
+    "focalMm": 80,
+    "fNumber": 13,
+    "fixedFocus": true,
+    "basis": "approximation",
+    "note": "f/11–f/16 nas fontes; f/13 no meio da faixa"
+  },
+  "exposure": {
+    "mode": "fixed",
+    "shutterS": 0.026316,
+    "filmIso": 100,
+    "latitude": {
+      "over": 3,
+      "under": 1.5
+    },
+    "basis": "approximation",
+    "note": "1/35–1/40 s; ISO 100 = negativo P&B moderno de rolo médio; latitude tuned"
+  },
+  "flash": {
+    "type": "bulb-external",
+    "guideNumber": 0,
+    "basis": "fact",
+    "note": "acessório externo: o app usa o flash real do celular e marca a foto como 'com flash'"
+  },
+  "render": {
+    "monochrome": true,
+    "tone": {
+      "contrast": 1.05,
+      "toe": 0.06,
+      "shoulder": 0.18,
+      "blackLift": 0.035,
+      "basis": "tuned"
+    },
+    "color": {
+      "saturation": 0,
+      "tempShift": 0,
+      "tint": 0,
+      "basis": "tuned",
+      "note": "P&B pancromático"
+    },
+    "lens": {
+      "edgeBlur": 3.2,
+      "centerSharpRadius": 0.38,
+      "vignette": 0.42,
+      "vignetteSoftness": 0.55,
+      "distortion": 0.02,
+      "chromaticAberration": 0,
+      "basis": "tuned",
+      "note": "menisco simples: centro nítido, bordas macias (curvatura de campo); sem medição"
+    },
+    "grain": {
+      "type": "film",
+      "amount": 0.05,
+      "size": 1,
+      "basis": "tuned",
+      "note": "grão baixo porque o negativo é grande (6×6)"
+    },
+    "detail": {
+      "maxLongEdge": 2400,
+      "basis": "tuned"
+    }
+  }
+}

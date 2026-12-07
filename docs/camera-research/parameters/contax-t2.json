@@ -1,0 +1,80 @@
+{
+  "id": "contax-t2",
+  "name": "Contax T2",
+  "decade": "1990s",
+  "technology": "Compacta premium, filme 35 mm",
+  "version": 1,
+  "accessed": "2026-12-07",
+  "format": {
+    "aspect": 1.5,
+    "basis": "fact"
+  },
+  "optics": {
+    "focalMm": 38,
+    "fNumber": 2.8,
+    "fixedFocus": false,
+    "minFocusM": 0.7,
+    "basis": "fact"
+  },
+  "exposure": {
+    "mode": "auto",
+    "shutterRangeS": [
+      0.002,
+      1
+    ],
+    "apertureRange": [
+      2.8,
+      16
+    ],
+    "filmIso": 400,
+    "latitude": {
+      "over": 3,
+      "under": 1.5
+    },
+    "basis": "fact",
+    "note": "ISO 400 escolhido pelo app (dentro de DX 25–5000)"
+  },
+  "flash": {
+    "type": "built-in",
+    "rangeM": 6,
+    "recycleS": 3.5,
+    "basis": "derived",
+    "note": "0,7–3 m com ISO 100 → ×√(400/100) = 6 m com ISO 400"
+  },
+  "render": {
+    "monochrome": false,
+    "tone": {
+      "contrast": 1.12,
+      "toe": 0.04,
+      "shoulder": 0.2,
+      "blackLift": 0.012,
+      "basis": "tuned"
+    },
+    "color": {
+      "saturation": 1.04,
+      "tempShift": 0.01,
+      "tint": 0,
+      "basis": "tuned"
+    },
+    "lens": {
+      "edgeBlur": 0.5,
+      "centerSharpRadius": 0.7,
+      "vignette": 0.16,
+      "vignetteSoftness": 0.7,
+      "distortion": 0.005,
+      "chromaticAberration": 0.25,
+      "basis": "tuned",
+      "note": "lente nítida (fonte: Sonnar T*) mas o resultado é filme, não digital limpo"
+    },
+    "grain": {
+      "type": "film",
+      "amount": 0.06,
+      "size": 0.9,
+      "basis": "tuned"
+    },
+    "detail": {
+      "maxLongEdge": 3600,
+      "basis": "tuned"
+    }
+  }
+}

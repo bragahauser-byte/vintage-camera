@@ -1,0 +1,82 @@
+{
+  "id": "sony-ccd-tr55",
+  "name": "Sony Handycam CCD-TR55",
+  "decade": "1980s",
+  "technology": "Video8 (fita 8 mm), filmadora analógica",
+  "version": 1,
+  "accessed": "2026-12-07",
+  "format": {
+    "aspect": 1.3333,
+    "video": true,
+    "basis": "fact",
+    "note": "4:3"
+  },
+  "optics": {
+    "zoomRatio": 6,
+    "basis": "fact"
+  },
+  "exposure": {
+    "mode": "auto",
+    "basis": "fact"
+  },
+  "flash": {
+    "type": "none",
+    "basis": "fact"
+  },
+  "video": {
+    "standard": "NTSC",
+    "fps": 29.97,
+    "lines": 480,
+    "interlaced": true,
+    "lumaHorizontalLines": 260,
+    "chromaHorizontalLines": 40,
+    "chromaVerticalAverage": 2,
+    "basis": "approximation",
+    "note": "luma entre 240 e 280 linhas (fontes); croma ~1/6 da luma por ser subportadora de banda estreita (tuned); NTSC por falta de confirmação regional"
+  },
+  "render": {
+    "monochrome": false,
+    "tone": {
+      "contrast": 1.05,
+      "toe": 0.04,
+      "shoulder": 0.1,
+      "blackLift": 0.04,
+      "whiteClip": 0.94,
+      "basis": "tuned"
+    },
+    "color": {
+      "saturation": 0.9,
+      "tempShift": 0.02,
+      "tint": 0.01,
+      "chromaDelayPx": 1.5,
+      "basis": "tuned"
+    },
+    "lens": {
+      "edgeBlur": 0.6,
+      "centerSharpRadius": 0.6,
+      "vignette": 0.12,
+      "vignetteSoftness": 0.8,
+      "distortion": 0,
+      "chromaticAberration": 0,
+      "basis": "tuned"
+    },
+    "grain": {
+      "type": "video",
+      "amount": 0.03,
+      "lowLightGain": 0.09,
+      "size": 1,
+      "basis": "tuned"
+    },
+    "sharpen": {
+      "amount": 0.55,
+      "radius": 1.2,
+      "basis": "tuned",
+      "note": "realce de borda de filmadora; sem medição"
+    },
+    "detail": {
+      "maxLongEdge": 720,
+      "basis": "derived",
+      "note": "720×480 NTSC D1 como recipiente do quadro"
+    }
+  }
+}

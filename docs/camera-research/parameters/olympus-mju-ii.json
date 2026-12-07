@@ -1,0 +1,78 @@
+{
+  "id": "olympus-mju-ii",
+  "name": "Olympus μ[mju:]-II / Stylus Epic",
+  "decade": "1990s",
+  "technology": "Compacta automática, filme 35 mm",
+  "version": 1,
+  "accessed": "2026-12-07",
+  "format": {
+    "aspect": 1.5,
+    "basis": "fact"
+  },
+  "optics": {
+    "focalMm": 35,
+    "fNumber": 2.8,
+    "fixedFocus": false,
+    "minFocusM": 0.35,
+    "basis": "fact"
+  },
+  "exposure": {
+    "mode": "auto",
+    "shutterRangeS": [
+      0.001,
+      4
+    ],
+    "apertureRange": [
+      2.8,
+      11
+    ],
+    "filmIso": 400,
+    "latitude": {
+      "over": 3,
+      "under": 1.5
+    },
+    "basis": "approximation"
+  },
+  "flash": {
+    "type": "built-in",
+    "rangeM": 4,
+    "basis": "tuned",
+    "note": "alcance real não confirmado (manual inacessível)"
+  },
+  "render": {
+    "monochrome": false,
+    "tone": {
+      "contrast": 1.08,
+      "toe": 0.05,
+      "shoulder": 0.2,
+      "blackLift": 0.02,
+      "basis": "tuned"
+    },
+    "color": {
+      "saturation": 1,
+      "tempShift": -0.01,
+      "tint": 0,
+      "basis": "tuned"
+    },
+    "lens": {
+      "edgeBlur": 1,
+      "centerSharpRadius": 0.55,
+      "vignette": 0.26,
+      "vignetteSoftness": 0.55,
+      "distortion": 0.01,
+      "chromaticAberration": 0.4,
+      "basis": "tuned",
+      "note": "diferente da T2: mais vinheta e cantos mais macios; sem amostras A/B ainda"
+    },
+    "grain": {
+      "type": "film",
+      "amount": 0.065,
+      "size": 0.95,
+      "basis": "tuned"
+    },
+    "detail": {
+      "maxLongEdge": 3200,
+      "basis": "tuned"
+    }
+  }
+}
