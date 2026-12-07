@@ -9,20 +9,33 @@ import 'package:image/image.dart' as img;
 import 'exposure.dart';
 import 'pipeline.dart';
 import 'profile.dart';
+import 'scene_exif.dart';
 
 class EngineOutput {
-  EngineOutput(this.jpeg, this.exposure, this.width, this.height);
+  EngineOutput(this.jpeg, this.exposure, this.width, this.height, this.scene);
   final Uint8List jpeg;
   final ExposureResult exposure;
   final int width, height;
 
+  /// the scene light the render was made for (from the host or the EXIF)
+  final SceneLight scene;
+
   /// what a host shows next to the picture
-  String toJson() => jsonEncode({'width': width, 'height': height, ...exposure.toJson()});
+  String toJson() => jsonEncode({
+    'width': width,
+    'height': height,
+    'sceneEv100': scene.ev100,
+    'measured': scene.measured,
+    'flashFired': scene.flashFired,
+    ...exposure.toJson(),
+  });
 }
 
 /// Decodes [input] (JPEG, PNG or WebP), renders it as [profileJson]'s camera
-/// for a scene of [ev100] (null: no measurement, treated as well exposed) and
-/// encodes the result. [maxPixels] caps the work for slow hosts.
+/// for a scene of [ev100] and encodes the result. Without [ev100] the scene
+/// light is read from the photo's own EXIF; when that is missing too, the
+/// photo is treated as well exposed ([SceneLight.measured] is false).
+/// The flash fires when [flash] is set or the EXIF says it fired. [maxPixels] caps the work for slow hosts.
 EngineOutput renderBytes(
   Uint8List input,
   String profileJson, {
@@ -34,7 +47,15 @@ EngineOutput renderBytes(
   final src = img.decodeImage(input);
   if (src == null) throw const FormatException('imagem não reconhecida');
   final p = CameraProfile.parse(profileJson);
-  final scene = SceneLight(ev100: ev100 ?? 12, measured: ev100 != null, flashFired: flash);
-  final r = renderPhoto(img.bakeOrientation(src), p, RenderOptions(scene: scene, flash: flash, seed: seed, maxPixels: maxPixels));
-  return EngineOutput(encodeResult(p, r.image), r.exposure, r.image.width, r.image.height);
+  final exif = ev100 == null ? sceneLightFromExif(src.exif) : null;
+  final fired = flash || (exif?.flashFired ?? false);
+  final scene = exif == null
+      ? SceneLight(ev100: ev100!, measured: true, flashFired: fired)
+      : SceneLight(ev100: exif.ev100, measured: exif.measured, flashFired: fired);
+  final r = renderPhoto(
+    img.bakeOrientation(src),
+    p,
+    RenderOptions(scene: scene, flash: fired, seed: seed, maxPixels: maxPixels),
+  );
+  return EngineOutput(encodeResult(p, r.image), r.exposure, r.image.width, r.image.height, scene);
 }

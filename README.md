@@ -73,11 +73,12 @@ Há uma ficha por câmera em [`docs/camera-research/`](docs/camera-research/) e 
 ## Testes
 
 ```
-flutter test     # 32 testes
+flutter test     # 37 testes
 dart analyze     # sem problemas
 ```
 
 - `test/profiles_test.dart` confere os parâmetros de cada perfil.
+- `test/scene_exif_test.dart` lê a luz da cena (tempo, abertura, ISO, flash) do EXIF de um JPEG.
 - `test/engine_test.dart` passa uma cena sintética pelo motor e confere que:
   - cada perfil gera uma imagem diferente;
   - a mesma semente gera a mesma imagem;
