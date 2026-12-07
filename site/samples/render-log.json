@@ -1,0 +1,1152 @@
+{
+ "scenes": [
+  {
+   "id": "01-dia-cidade",
+   "label": "Sol forte, céu e casas (EV 15)",
+   "ev100": 15.0,
+   "flash": false,
+   "renders": [
+    {
+     "camera": "brownie-hawkeye-flash",
+     "ms": 3845,
+     "size": [
+      2236,
+      2236
+     ],
+     "errorStops": 2.35,
+     "visibleStops": 0.59,
+     "iso": 100,
+     "shutterS": 0.026316,
+     "fNumber": 13.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 12.6"
+    },
+    {
+     "camera": "instamatic-104",
+     "ms": 3337,
+     "size": [
+      1800,
+      1800
+     ],
+     "errorStops": 1.59,
+     "visibleStops": 0.4,
+     "iso": 100,
+     "shutterS": 0.011111,
+     "fNumber": 11.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 13.4"
+    },
+    {
+     "camera": "polaroid-sx70",
+     "ms": 1921,
+     "size": [
+      1600,
+      1600
+     ],
+     "errorStops": 0.35,
+     "visibleStops": 0.35,
+     "iso": 160,
+     "shutterS": 0.005714,
+     "fNumber": 13.68,
+     "flash": false,
+     "note": "exposição automática dentro da faixa (fotômetro e roda: +0.3 EV)"
+    },
+    {
+     "camera": "lomo-lc-a",
+     "ms": 4251,
+     "size": [
+      2739,
+      1826
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 200,
+     "shutterS": 0.002,
+     "fNumber": 11.45,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "sony-ccd-tr55",
+     "ms": 358,
+     "size": [
+      640,
+      480
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.001,
+     "fNumber": 5.72,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "kodak-funsaver",
+     "ms": 3037,
+     "size": [
+      2400,
+      1600
+     ],
+     "errorStops": 4.31,
+     "visibleStops": 1.56,
+     "iso": 800,
+     "shutterS": 0.008333,
+     "fNumber": 10.5,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 10.7"
+    },
+    {
+     "camera": "contax-t2",
+     "ms": 3656,
+     "size": [
+      2739,
+      1826
+     ],
+     "errorStops": 0.03,
+     "visibleStops": 0.01,
+     "iso": 400,
+     "shutterS": 0.002,
+     "fNumber": 16.0,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "olympus-mju-ii",
+     "ms": 3571,
+     "size": [
+      2739,
+      1826
+     ],
+     "errorStops": 0.12,
+     "visibleStops": 0.03,
+     "iso": 400,
+     "shutterS": 0.001,
+     "fNumber": 11.0,
+     "flash": false,
+     "note": "exposição automática no limite da faixa"
+    },
+    {
+     "camera": "canon-sd1000",
+     "ms": 4902,
+     "size": [
+      2582,
+      1937
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 80,
+     "shutterS": 0.000667,
+     "fNumber": 4.18,
+     "flash": false,
+     "note": "programa automático: ISO 80"
+    },
+    {
+     "camera": "fujifilm-f30",
+     "ms": 5012,
+     "size": [
+      2582,
+      1937
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.0005,
+     "fNumber": 4.05,
+     "flash": false,
+     "note": "programa automático: ISO 100"
+    }
+   ]
+  },
+  {
+   "id": "02-sombra-jardim",
+   "label": "Sombra aberta, verde e vermelho (EV 13)",
+   "ev100": 13.0,
+   "flash": false,
+   "renders": [
+    {
+     "camera": "brownie-hawkeye-flash",
+     "ms": 2766,
+     "size": [
+      2236,
+      2236
+     ],
+     "errorStops": 0.35,
+     "visibleStops": 0.09,
+     "iso": 100,
+     "shutterS": 0.026316,
+     "fNumber": 13.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 12.6"
+    },
+    {
+     "camera": "instamatic-104",
+     "ms": 2408,
+     "size": [
+      1800,
+      1800
+     ],
+     "errorStops": -0.41,
+     "visibleStops": -0.18,
+     "iso": 100,
+     "shutterS": 0.011111,
+     "fNumber": 11.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 13.4"
+    },
+    {
+     "camera": "polaroid-sx70",
+     "ms": 2459,
+     "size": [
+      1600,
+      1600
+     ],
+     "errorStops": 0.35,
+     "visibleStops": 0.35,
+     "iso": 160,
+     "shutterS": 0.007813,
+     "fNumber": 8.0,
+     "flash": false,
+     "note": "exposição automática dentro da faixa (fotômetro e roda: +0.3 EV)"
+    },
+    {
+     "camera": "lomo-lc-a",
+     "ms": 4305,
+     "size": [
+      1826,
+      2738
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 200,
+     "shutterS": 0.002,
+     "fNumber": 5.72,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "sony-ccd-tr55",
+     "ms": 308,
+     "size": [
+      480,
+      640
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.001,
+     "fNumber": 2.86,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "kodak-funsaver",
+     "ms": 2822,
+     "size": [
+      1600,
+      2400
+     ],
+     "errorStops": 2.31,
+     "visibleStops": 0.58,
+     "iso": 800,
+     "shutterS": 0.008333,
+     "fNumber": 10.5,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 10.7"
+    },
+    {
+     "camera": "contax-t2",
+     "ms": 3601,
+     "size": [
+      1826,
+      2738
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.002,
+     "fNumber": 8.1,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "olympus-mju-ii",
+     "ms": 3740,
+     "size": [
+      1826,
+      2738
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.001,
+     "fNumber": 5.72,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "canon-sd1000",
+     "ms": 4011,
+     "size": [
+      1936,
+      2582
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 80,
+     "shutterS": 0.001196,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "programa automático: ISO 80"
+    },
+    {
+     "camera": "fujifilm-f30",
+     "ms": 4161,
+     "size": [
+      1936,
+      2582
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.000957,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "programa automático: ISO 100"
+    }
+   ]
+  },
+  {
+   "id": "03-ceu-agua",
+   "label": "Céu, nuvens e água com reflexos (EV 15)",
+   "ev100": 15.0,
+   "flash": false,
+   "renders": [
+    {
+     "camera": "brownie-hawkeye-flash",
+     "ms": 1243,
+     "size": [
+      1506,
+      1506
+     ],
+     "errorStops": 2.35,
+     "visibleStops": 0.59,
+     "iso": 100,
+     "shutterS": 0.026316,
+     "fNumber": 13.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 12.6"
+    },
+    {
+     "camera": "instamatic-104",
+     "ms": 1567,
+     "size": [
+      1506,
+      1506
+     ],
+     "errorStops": 1.59,
+     "visibleStops": 0.4,
+     "iso": 100,
+     "shutterS": 0.011111,
+     "fNumber": 11.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 13.4"
+    },
+    {
+     "camera": "polaroid-sx70",
+     "ms": 1817,
+     "size": [
+      1506,
+      1506
+     ],
+     "errorStops": 0.35,
+     "visibleStops": 0.35,
+     "iso": 160,
+     "shutterS": 0.005714,
+     "fNumber": 13.68,
+     "flash": false,
+     "note": "exposição automática dentro da faixa (fotômetro e roda: +0.3 EV)"
+    },
+    {
+     "camera": "lomo-lc-a",
+     "ms": 2267,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 200,
+     "shutterS": 0.002,
+     "fNumber": 11.45,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "sony-ccd-tr55",
+     "ms": 218,
+     "size": [
+      640,
+      480
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.001,
+     "fNumber": 5.72,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "kodak-funsaver",
+     "ms": 1705,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 4.31,
+     "visibleStops": 1.56,
+     "iso": 800,
+     "shutterS": 0.008333,
+     "fNumber": 10.5,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 10.7"
+    },
+    {
+     "camera": "contax-t2",
+     "ms": 1470,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.03,
+     "visibleStops": 0.01,
+     "iso": 400,
+     "shutterS": 0.002,
+     "fNumber": 16.0,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "olympus-mju-ii",
+     "ms": 1549,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.12,
+     "visibleStops": 0.03,
+     "iso": 400,
+     "shutterS": 0.001,
+     "fNumber": 11.0,
+     "flash": false,
+     "note": "exposição automática no limite da faixa"
+    },
+    {
+     "camera": "canon-sd1000",
+     "ms": 2264,
+     "size": [
+      1920,
+      1440
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 80,
+     "shutterS": 0.000667,
+     "fNumber": 4.18,
+     "flash": false,
+     "note": "programa automático: ISO 80"
+    },
+    {
+     "camera": "fujifilm-f30",
+     "ms": 2335,
+     "size": [
+      1920,
+      1440
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.0005,
+     "fNumber": 4.05,
+     "flash": false,
+     "note": "programa automático: ISO 100"
+    }
+   ]
+  },
+  {
+   "id": "04-interior",
+   "label": "Interior iluminado por lâmpadas (EV 7)",
+   "ev100": 7.0,
+   "flash": false,
+   "renders": [
+    {
+     "camera": "brownie-hawkeye-flash",
+     "ms": 2046,
+     "size": [
+      1544,
+      1544
+     ],
+     "errorStops": -5.65,
+     "visibleStops": -4.41,
+     "iso": 100,
+     "shutterS": 0.026316,
+     "fNumber": 13.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 12.6"
+    },
+    {
+     "camera": "instamatic-104",
+     "ms": 1829,
+     "size": [
+      1544,
+      1544
+     ],
+     "errorStops": -6.41,
+     "visibleStops": -5.18,
+     "iso": 100,
+     "shutterS": 0.011111,
+     "fNumber": 11.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 13.4"
+    },
+    {
+     "camera": "polaroid-sx70",
+     "ms": 1771,
+     "size": [
+      1544,
+      1544
+     ],
+     "errorStops": 0.35,
+     "visibleStops": 0.35,
+     "iso": 160,
+     "shutterS": 0.5,
+     "fNumber": 8.0,
+     "flash": false,
+     "note": "exposição automática dentro da faixa (fotômetro e roda: +0.3 EV)"
+    },
+    {
+     "camera": "lomo-lc-a",
+     "ms": 1634,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 200,
+     "shutterS": 0.030625,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "sony-ccd-tr55",
+     "ms": 201,
+     "size": [
+      640,
+      480
+     ],
+     "errorStops": -0.26,
+     "visibleStops": -0.26,
+     "iso": 100,
+     "shutterS": 0.016667,
+     "fNumber": 1.6,
+     "flash": false,
+     "note": "exposição automática no limite da faixa"
+    },
+    {
+     "camera": "kodak-funsaver",
+     "ms": 1659,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": -3.69,
+     "visibleStops": -2.78,
+     "iso": 800,
+     "shutterS": 0.008333,
+     "fNumber": 10.5,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 10.7"
+    },
+    {
+     "camera": "contax-t2",
+     "ms": 1620,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.015312,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "olympus-mju-ii",
+     "ms": 1506,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.015312,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "canon-sd1000",
+     "ms": 2288,
+     "size": [
+      1920,
+      1440
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 184,
+     "shutterS": 0.033333,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "programa automático: ISO 184"
+    },
+    {
+     "camera": "fujifilm-f30",
+     "ms": 2616,
+     "size": [
+      1920,
+      1440
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 184,
+     "shutterS": 0.033333,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "programa automático: ISO 184"
+    }
+   ]
+  },
+  {
+   "id": "05-pouca-luz",
+   "label": "Mesmo interior com pouca luz (EV 4)",
+   "ev100": 4.0,
+   "flash": false,
+   "renders": [
+    {
+     "camera": "brownie-hawkeye-flash",
+     "ms": 1170,
+     "size": [
+      1544,
+      1544
+     ],
+     "errorStops": -8.65,
+     "visibleStops": -7.11,
+     "iso": 100,
+     "shutterS": 0.026316,
+     "fNumber": 13.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 12.6"
+    },
+    {
+     "camera": "instamatic-104",
+     "ms": 2153,
+     "size": [
+      1544,
+      1544
+     ],
+     "errorStops": -9.41,
+     "visibleStops": -7.88,
+     "iso": 100,
+     "shutterS": 0.011111,
+     "fNumber": 11.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 13.4"
+    },
+    {
+     "camera": "polaroid-sx70",
+     "ms": 1790,
+     "size": [
+      1544,
+      1544
+     ],
+     "errorStops": 0.35,
+     "visibleStops": 0.35,
+     "iso": 160,
+     "shutterS": 4.0,
+     "fNumber": 8.0,
+     "flash": false,
+     "note": "exposição automática dentro da faixa (fotômetro e roda: +0.3 EV)"
+    },
+    {
+     "camera": "lomo-lc-a",
+     "ms": 1809,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 200,
+     "shutterS": 0.245,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "sony-ccd-tr55",
+     "ms": 194,
+     "size": [
+      640,
+      480
+     ],
+     "errorStops": -3.26,
+     "visibleStops": -3.26,
+     "iso": 100,
+     "shutterS": 0.016667,
+     "fNumber": 1.6,
+     "flash": false,
+     "note": "exposição automática no limite da faixa"
+    },
+    {
+     "camera": "kodak-funsaver",
+     "ms": 1528,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": -6.69,
+     "visibleStops": -5.48,
+     "iso": 800,
+     "shutterS": 0.008333,
+     "fNumber": 10.5,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 10.7"
+    },
+    {
+     "camera": "contax-t2",
+     "ms": 1521,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.1225,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "olympus-mju-ii",
+     "ms": 1499,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.1225,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "canon-sd1000",
+     "ms": 3145,
+     "size": [
+      1920,
+      1440
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 1470,
+     "shutterS": 0.033333,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "programa automático: ISO 1470"
+    },
+    {
+     "camera": "fujifilm-f30",
+     "ms": 3525,
+     "size": [
+      1920,
+      1440
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 1470,
+     "shutterS": 0.033333,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "programa automático: ISO 1470"
+    }
+   ]
+  },
+  {
+   "id": "06-flash",
+   "label": "Mesmo interior, pouca luz, com flash",
+   "ev100": 4.0,
+   "flash": true,
+   "renders": [
+    {
+     "camera": "brownie-hawkeye-flash",
+     "ms": 1397,
+     "size": [
+      1544,
+      1544
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.026316,
+     "fNumber": 13.0,
+     "flash": true,
+     "note": "flash do aparelho disparado; exposição de flash considerada correta dentro do alcance"
+    },
+    {
+     "camera": "instamatic-104",
+     "ms": 1606,
+     "size": [
+      1544,
+      1544
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.025,
+     "fNumber": 11.0,
+     "flash": true,
+     "note": "flash do aparelho disparado; exposição de flash considerada correta dentro do alcance"
+    },
+    {
+     "camera": "polaroid-sx70",
+     "ms": 1928,
+     "size": [
+      1544,
+      1544
+     ],
+     "errorStops": 0.35,
+     "visibleStops": 0.35,
+     "iso": 160,
+     "shutterS": 4.0,
+     "fNumber": 8.0,
+     "flash": false,
+     "note": "exposição automática dentro da faixa (fotômetro e roda: +0.3 EV)"
+    },
+    {
+     "camera": "lomo-lc-a",
+     "ms": 1867,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 200,
+     "shutterS": 0.016667,
+     "fNumber": 2.8,
+     "flash": true,
+     "note": "flash do aparelho disparado; exposição de flash considerada correta dentro do alcance"
+    },
+    {
+     "camera": "sony-ccd-tr55",
+     "ms": 234,
+     "size": [
+      640,
+      480
+     ],
+     "errorStops": -3.26,
+     "visibleStops": -3.26,
+     "iso": 100,
+     "shutterS": 0.016667,
+     "fNumber": 1.6,
+     "flash": false,
+     "note": "exposição automática no limite da faixa"
+    },
+    {
+     "camera": "kodak-funsaver",
+     "ms": 1804,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 800,
+     "shutterS": 0.008333,
+     "fNumber": 10.5,
+     "flash": true,
+     "note": "flash do aparelho disparado; exposição de flash considerada correta dentro do alcance"
+    },
+    {
+     "camera": "contax-t2",
+     "ms": 1653,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.016667,
+     "fNumber": 2.8,
+     "flash": true,
+     "note": "flash do aparelho disparado; exposição de flash considerada correta dentro do alcance"
+    },
+    {
+     "camera": "olympus-mju-ii",
+     "ms": 1492,
+     "size": [
+      1920,
+      1280
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.016667,
+     "fNumber": 2.8,
+     "flash": true,
+     "note": "flash do aparelho disparado; exposição de flash considerada correta dentro do alcance"
+    },
+    {
+     "camera": "canon-sd1000",
+     "ms": 2317,
+     "size": [
+      1920,
+      1440
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 80,
+     "shutterS": 0.016667,
+     "fNumber": 2.8,
+     "flash": true,
+     "note": "flash do aparelho disparado; exposição de flash considerada correta dentro do alcance"
+    },
+    {
+     "camera": "fujifilm-f30",
+     "ms": 2740,
+     "size": [
+      1920,
+      1440
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.016667,
+     "fNumber": 2.8,
+     "flash": true,
+     "note": "flash do aparelho disparado; exposição de flash considerada correta dentro do alcance"
+    }
+   ]
+  },
+  {
+   "id": "07-carta",
+   "label": "Carta sintética: cinzas, cores, pele, linhas finas (EV 12)",
+   "ev100": 12.0,
+   "flash": false,
+   "renders": [
+    {
+     "camera": "brownie-hawkeye-flash",
+     "ms": 1061,
+     "size": [
+      1350,
+      1350
+     ],
+     "errorStops": -0.65,
+     "visibleStops": -0.29,
+     "iso": 100,
+     "shutterS": 0.026316,
+     "fNumber": 13.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 12.6"
+    },
+    {
+     "camera": "instamatic-104",
+     "ms": 1136,
+     "size": [
+      1350,
+      1350
+     ],
+     "errorStops": -1.41,
+     "visibleStops": -0.68,
+     "iso": 100,
+     "shutterS": 0.011111,
+     "fNumber": 11.0,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 13.4"
+    },
+    {
+     "camera": "polaroid-sx70",
+     "ms": 1447,
+     "size": [
+      1350,
+      1350
+     ],
+     "errorStops": 0.35,
+     "visibleStops": 0.35,
+     "iso": 160,
+     "shutterS": 0.015625,
+     "fNumber": 8.0,
+     "flash": false,
+     "note": "exposição automática dentro da faixa (fotômetro e roda: +0.3 EV)"
+    },
+    {
+     "camera": "lomo-lc-a",
+     "ms": 1520,
+     "size": [
+      1800,
+      1200
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 200,
+     "shutterS": 0.002,
+     "fNumber": 4.05,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "sony-ccd-tr55",
+     "ms": 190,
+     "size": [
+      640,
+      480
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.001,
+     "fNumber": 2.02,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "kodak-funsaver",
+     "ms": 1414,
+     "size": [
+      1800,
+      1200
+     ],
+     "errorStops": 1.31,
+     "visibleStops": 0.33,
+     "iso": 800,
+     "shutterS": 0.008333,
+     "fNumber": 10.5,
+     "flash": false,
+     "note": "exposição fixa: câmera certa para EV 10.7"
+    },
+    {
+     "camera": "contax-t2",
+     "ms": 1334,
+     "size": [
+      1800,
+      1200
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.002,
+     "fNumber": 5.72,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "olympus-mju-ii",
+     "ms": 1437,
+     "size": [
+      1800,
+      1200
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 400,
+     "shutterS": 0.001,
+     "fNumber": 4.05,
+     "flash": false,
+     "note": "exposição automática dentro da faixa"
+    },
+    {
+     "camera": "canon-sd1000",
+     "ms": 1962,
+     "size": [
+      1800,
+      1350
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 80,
+     "shutterS": 0.002393,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "programa automático: ISO 80"
+    },
+    {
+     "camera": "fujifilm-f30",
+     "ms": 2082,
+     "size": [
+      1800,
+      1350
+     ],
+     "errorStops": 0.0,
+     "visibleStops": 0.0,
+     "iso": 100,
+     "shutterS": 0.001914,
+     "fNumber": 2.8,
+     "flash": false,
+     "note": "programa automático: ISO 100"
+    }
+   ]
+  }
+ ],
+ "cameras": [
+  {
+   "id": "brownie-hawkeye-flash",
+   "name": "Kodak Brownie Hawkeye Flash Model"
+  },
+  {
+   "id": "instamatic-104",
+   "name": "Kodak Instamatic 104"
+  },
+  {
+   "id": "polaroid-sx70",
+   "name": "Polaroid SX-70"
+  },
+  {
+   "id": "lomo-lc-a",
+   "name": "LOMO LC-A (original)"
+  },
+  {
+   "id": "sony-ccd-tr55",
+   "name": "Sony Handycam CCD-TR55"
+  },
+  {
+   "id": "kodak-funsaver",
+   "name": "Kodak FunSaver"
+  },
+  {
+   "id": "contax-t2",
+   "name": "Contax T2"
+  },
+  {
+   "id": "olympus-mju-ii",
+   "name": "Olympus μ[mju:]-II / Stylus Epic"
+  },
+  {
+   "id": "canon-sd1000",
+   "name": "Canon PowerShot SD1000 / Digital IXUS 70"
+  },
+  {
+   "id": "fujifilm-f30",
+   "name": "Fujifilm FinePix F30"
+  }
+ ]
+}
