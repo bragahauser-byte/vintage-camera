@@ -63,3 +63,23 @@ EngineOutput renderBytes(
   );
   return EngineOutput(encodeResult(p, r.image), r.exposure, r.image.width, r.image.height, scene, shakePx: r.shakePx);
 }
+
+/// How [profileJson]'s camera would expose a scene of [ev100] (null: unknown,
+/// treated as well exposed, as [renderBytes] does without EXIF), without
+/// touching any pixels: what a live preview needs to show each camera's
+/// exposure the same way the finished picture will.
+String exposureJson(String profileJson, {double? ev100, bool flash = false}) {
+  final p = CameraProfile.parse(profileJson);
+  final scene = ev100 == null
+      ? SceneLight(ev100: 12, measured: false, flashFired: flash)
+      : SceneLight(ev100: ev100, measured: true, flashFired: flash);
+  final e = exposeFor(p, scene, flash: flash);
+  return jsonEncode({
+    ...e.toJson(),
+    'grainBoost': (e.grainBoost * 100).round() / 100,
+    'sceneEv100': scene.ev100,
+    'measured': scene.measured,
+    // streak for a 1000 px long edge; the host scales it to its own size
+    'shakePx1000': e.flash ? 0 : (shakeBlurPx(p, e.shutterS, 1000) * 10).round() / 10,
+  });
+}
