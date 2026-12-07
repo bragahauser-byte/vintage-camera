@@ -30,8 +30,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - run: flutter pub get
       - name: Build the preview (page, samples, profiles, camera sheets)
         run: node tool/site/build.mjs dist/site
+      - name: Compile the engine to JavaScript for the in-browser demo
+        run: |
+          dart compile js -O2 -o dist/site/engine.js tool/web_engine/main.dart
+          rm -f dist/site/engine.js.deps dist/site/engine.js.map
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

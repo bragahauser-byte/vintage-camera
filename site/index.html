@@ -14,6 +14,7 @@
     <nav>
       <a href="#cameras">Câmeras</a>
       <a href="#galeria">Galeria</a>
+      <a href="#demo">Teste com sua foto</a>
       <a href="#motor">Motor</a>
       <a href="#estado">Estado</a>
       <a class="gh" href="https://github.com/bragahauser-byte/vintage-camera">GitHub</a>
@@ -57,10 +58,47 @@
       <div class="grid" id="grid"></div>
     </section>
 
+    <section id="demo">
+      <div class="head">
+        <h2>Teste com sua foto</h2>
+        <p>O motor do app, compilado de Dart para JavaScript, roda aqui no seu navegador. A foto não sai do seu aparelho.</p>
+      </div>
+      <div class="demo">
+        <div class="controls">
+          <label class="drop" id="drop">
+            <input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+            <span id="dropText">Escolher uma foto (JPEG, PNG ou WebP)</span>
+          </label>
+          <label class="field">Câmera
+            <select id="demoCam"></select>
+          </label>
+          <label class="field">Luz da cena
+            <select id="demoEv">
+              <option value="15">Sol forte (EV 15)</option>
+              <option value="13" selected>Sombra / nublado (EV 13)</option>
+              <option value="10">Fim de tarde (EV 10)</option>
+              <option value="7">Interior iluminado (EV 7)</option>
+              <option value="4">Pouca luz (EV 4)</option>
+              <option value="-1">Não sei: tratar como bem exposta</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="demoFlash"> Flash disparado</label>
+          <button id="run" disabled>Revelar</button>
+          <p class="hint" id="demoStatus">As fotos são reduzidas para cerca de 1,2 MP antes de processar.</p>
+        </div>
+        <div class="demo-out">
+          <img id="demoImg" alt="Resultado da sua foto" hidden>
+          <p class="placeholder" id="demoPlaceholder">O resultado aparece aqui.</p>
+          <p class="expo" id="demoExpo"></p>
+          <a id="demoSave" class="save" download hidden>Baixar o resultado</a>
+        </div>
+      </div>
+    </section>
+
     <section id="motor">
       <div class="head">
         <h2>Como o motor funciona</h2>
-        <p>Dart puro, sem dependência de plataforma. O mesmo código roda no app, num isolate, e compila para JavaScript.</p>
+        <p>Dart puro, sem dependência de plataforma. O mesmo código roda no app (num isolate) e nesta página (num Web Worker).</p>
       </div>
       <ol class="steps">
         <li><b>Luz da cena</b>EV100 lido do EXIF da captura do celular.</li>
@@ -81,7 +119,7 @@
           <li>Pesquisa técnica das dez câmeras, com fonte e confiança</li>
           <li>Perfis de parâmetros gerados de uma fonte única</li>
           <li>Motor de imagem e exposição, testado</li>
-          <li>Galeria das sete cenas nas dez câmeras (esta página)</li>
+          <li>Motor no navegador (esta página)</li>
         </ul></div>
         <div><h3>Em desenvolvimento: app para celular</h3><ul>
           <li>Visor, grade 3×3, foco por toque, zoom, painéis</li>
