@@ -77,7 +77,7 @@
     },
     "grain": {
       "type": "dye",
-      "amount": 0.035,
+      "amount": 0.012,
       "size": 1.6,
       "basis": "tuned"
     },

@@ -20,9 +20,12 @@ O celular já processa a imagem (HDR, redução de ruído, nitidez, tom local) a
 
 - **Curvas de tom, saturação e dominantes de cor de todos os filmes.** Não existe medição própria. Os valores foram escolhidos a olho a partir das descrições publicadas e ficam pendentes de A/B.
 - **Vinheta, bordas macias, aberração cromática e distorção.** Nenhuma lente foi medida. A vinheta da LC-A tem forma retangular e borda dura, porque as fontes falam em "heavy vignetting", mas o perfil exato não foi medido.
-- **Grão.** É sintético, gerado com semente e dependente da luminância. Não vem de scans digitalizados.
+- **Grão.** É sintético, gerado com semente e dependente da luminância. Não vem de scans digitalizados. O tamanho é relativo ao negativo (6×6 da Brownie bem mais fino que 35 mm e 126) e quase todo de luminância; a parte colorida é 18% dele. A v1 do motor espalhava o grão por ~3 px e ele parecia aquarela; corrigido e coberto por teste.
 - **Ruído de CCD.** É uma curva por ISO na ordem que as reviews descrevem, sem medição em carta.
-- **Flash.** O app dispara o flash (ou a lanterna) **real** do celular, sem flash falso aplicado depois. A queda de luz com a distância e a cor do flash de época (lâmpada, flashcube) são aproximadas, porque o app não recebe a distância de cada pixel.
+- **Flash.** O app dispara o flash (ou a lanterna) **real** do celular, sem flash falso aplicado depois. Por cima, o motor aplica só a cobertura do flash de época (centro mais iluminado que os cantos; mais estreita no flashcube e na lâmpada). A queda de luz com a distância não é simulada, porque a foto não traz a distância de cada pixel. A SX-70 aceitava o Flashbar como acessório; o perfil ainda não o inclui.
+- **Subexposição de negativo.** Além da latitude, a cópia fica turva (sombras levantadas, contraste baixo, véu esverdeado), como uma copiadora de laboratório tentando salvar um negativo fino. A intensidade é tuned.
+- **Tempos longos.** LC-A, Contax e μ-II chegam a 1/4–1/8 s em pouca luz; o tremido de mão e o movimento não são simulados.
+- **Fotos sem EXIF.** As amostras de teste (fotos em domínio público, fora do repositório) não têm EXIF de celular: o EV de cada cena é informado à mão em `tool/render_samples.dart`.
 - **SX-70.** A revelação real leva minutos; o app comprime em 12 s e avisa isso. A química não é simulada, só a aparência dela ao longo do tempo.
 - **Video8.** O padrão regional do CCD-TR55 (NTSC ou PAL) não foi confirmado, e o app usa NTSC. O áudio é o do celular, sem o processamento AFM mono. O vídeo gravado fica sem o processamento aplicado ao arquivo (ver ADR 001); os quadros extraídos recebem o pipeline completo.
 - **JPEG.** É reencodado com a qualidade indicada, mas as tabelas de quantização do DIGIC III e da F30 não são conhecidas.

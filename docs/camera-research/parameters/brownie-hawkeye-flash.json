@@ -62,10 +62,10 @@
     },
     "grain": {
       "type": "film",
-      "amount": 0.05,
-      "size": 1,
+      "amount": 0.035,
+      "size": 0.45,
       "basis": "tuned",
-      "note": "grão baixo porque o negativo é grande (6×6)"
+      "note": "negativo 6×6 em cópia de contato/ampliação pequena: grão relativo ao quadro bem menor que o 35 mm. tuned"
     },
     "detail": {
       "maxLongEdge": 2400,

@@ -62,7 +62,7 @@
     },
     "grain": {
       "type": "film",
-      "amount": 0.12,
+      "amount": 0.08,
       "size": 1.15,
       "underexposureBoost": 0.8,
       "basis": "tuned",

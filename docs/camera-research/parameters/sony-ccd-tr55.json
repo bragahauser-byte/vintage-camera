@@ -17,7 +17,16 @@
   },
   "exposure": {
     "mode": "auto",
-    "basis": "fact"
+    "basis": "fact",
+    "shutterRangeS": [
+      0.001,
+      0.016667
+    ],
+    "apertureRange": [
+      1.6,
+      16
+    ],
+    "note": "vídeo NTSC: obturador no máximo 1/60 s por campo; com pouca luz o ganho (AGC) sobe em vez do tempo: o ruído vem do lowLight do vídeo. Abertura f/1.6–f/16: approximation"
   },
   "flash": {
     "type": "none",

@@ -68,7 +68,7 @@
     },
     "grain": {
       "type": "film",
-      "amount": 0.06,
+      "amount": 0.045,
       "size": 0.9,
       "basis": "tuned"
     },

@@ -26,7 +26,12 @@
       0.000667,
       15
     ],
-    "basis": "fact"
+    "basis": "fact",
+    "apertureRange": [
+      2.8,
+      8
+    ],
+    "apertureNote": "f/2.8 com o diafragma aberto; em luz forte um filtro ND faz o papel de fechar (≈ f/8). approximation"
   },
   "flash": {
     "type": "built-in",

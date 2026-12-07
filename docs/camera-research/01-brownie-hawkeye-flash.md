@@ -30,7 +30,7 @@ Arquivo: [`parameters/brownie-hawkeye-flash.json`](parameters/brownie-hawkeye-fl
 | `render.tone` | tuned |  |
 | `render.color` | tuned | P&B pancromático |
 | `render.lens` | tuned | menisco simples: centro nítido, bordas macias (curvatura de campo); sem medição |
-| `render.grain` | tuned | grão baixo porque o negativo é grande (6×6) |
+| `render.grain` | tuned | negativo 6×6 em cópia de contato/ampliação pequena: grão relativo ao quadro bem menor que o 35 mm. tuned |
 | `render.detail` | tuned |  |
 
 | basis | significa |

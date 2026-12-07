@@ -142,7 +142,9 @@ ExposureResult exposeFor(CameraProfile p, SceneLight scene, {bool flash = false}
     // metering for one ISO with film of another (SX-70: 100 vs 160)
     if (e.calibratedIso != null) error += log2(filmIso / e.calibratedIso!);
     error += e.wheelDefaultStops;
-    note = error.abs() < 0.05 ? 'exposição automática dentro da faixa' : 'exposição automática no limite da faixa';
+    final atLimit = (scene.ev100 - target).abs() >= 0.05;
+    note = atLimit ? 'exposição automática no limite da faixa' : 'exposição automática dentro da faixa';
+    if (e.calibratedIso != null || e.wheelDefaultStops != 0) note += ' (fotômetro e roda: ${error >= 0 ? '+' : ''}${error.toStringAsFixed(1)} EV)';
   }
   if (!scene.measured) {
     error = 0;
@@ -180,14 +182,23 @@ ExposureResult exposeFor(CameraProfile p, SceneLight scene, {bool flash = false}
   return (-(inside * 0.45 + past * 0.9), inside * 0.6 + past * 1.2);
 }
 
-ExposureResult _digital(CameraProfile p, SceneLight scene, double n) {
+ExposureResult _digital(CameraProfile p, SceneLight scene, double fNumber) {
+  var n = fNumber;
   final e = p.exposure;
   final isoRange = e.isoRange ?? [100, 1600];
   final sr = e.shutterRange ?? [1 / 2000, 1];
   // programme: hand-holdable 1/30 s at full aperture before ISO goes up
   const handheld = 1 / 30;
   var iso = isoRange.first;
-  var shutter = math.pow(2, -(scene.ev100 + log2(iso / 100) - log2(n * n))).toDouble();
+  // in bright light the program closes the iris (or drops in the ND filter)
+  // once the fastest shutter is reached
+  final ar = e.apertureRange ?? [n, n];
+  double tAt(double f) => math.pow(2, -(scene.ev100 + log2(iso / 100) - log2(f * f))).toDouble();
+  n = ar.first;
+  if (tAt(n) < sr.first) {
+    n = math.sqrt(sr.first * math.pow(2, scene.ev100 + log2(iso / 100))).clamp(ar.first, ar.last).toDouble();
+  }
+  var shutter = tAt(n);
   if (shutter > handheld) {
     shutter = handheld;
     iso = (100 * math.pow(2, log2(n * n / shutter) - scene.ev100)).toDouble().clamp(isoRange.first, isoRange.last);

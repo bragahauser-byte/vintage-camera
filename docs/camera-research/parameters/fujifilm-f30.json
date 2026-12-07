@@ -26,7 +26,12 @@
       0.0005,
       15
     ],
-    "basis": "fact"
+    "basis": "fact",
+    "apertureRange": [
+      2.8,
+      8
+    ],
+    "apertureNote": "f/2.8–f/8 na grande angular. fact"
   },
   "flash": {
     "type": "built-in",

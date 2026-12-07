@@ -3,6 +3,7 @@
 // right), not looks; looks need the A/B in known-limitations.md.
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -138,5 +139,40 @@ void main() {
     expect(m0[4], greaterThan(10)); // lifted at the start
     expect(m1[0], closeTo(1, 0.001));
     expect(m1[4], closeTo(0, 0.001));
+  });
+
+  test('35 mm grain is about a pixel, not a blotch (v1 regression)', () {
+    final rng = Rng(5);
+    final f = gaussBlur(Float32List.fromList(List.generate(400 * 400, (_) => rng.gauss())), 400, 400, 0.4);
+    double c(int lag) {
+      var s = 0.0;
+      for (var y = 0; y < 400; y++) {
+        for (var x = 0; x < 400 - lag; x++) {
+          s += f[y * 400 + x] * f[y * 400 + x + lag];
+        }
+      }
+      return s;
+    }
+    expect(c(3) / c(0), lessThan(0.05));
+  });
+
+  test('digital compacts close down in full sun instead of overexposing', () {
+    for (final id in ['canon-sd1000', 'fujifilm-f30']) {
+      final e = exposeFor(load(id), const SceneLight(ev100: 15, measured: true));
+      expect(e.errorStops.abs(), lessThan(0.1), reason: id);
+      expect(e.fNumber, greaterThan(2.8), reason: id);
+    }
+  });
+
+  test('the Handycam never exposes slower than a video field (1/60 s)', () {
+    final e = exposeFor(load('sony-ccd-tr55'), const SceneLight(ev100: 4, measured: true));
+    expect(e.shutterS, lessThanOrEqualTo(1 / 60 + 1e-6));
+    expect(e.errorStops, lessThan(-1)); // dark: the gain / noise takes over
+  });
+
+  test('far underexposed negative prints murky, not black', () {
+    final p = load('instamatic-104');
+    final im = renderPhoto(src, p, const RenderOptions(scene: SceneLight(ev100: 4, measured: true))).image;
+    expect(meanLuma(im), greaterThan(15));
   });
 }

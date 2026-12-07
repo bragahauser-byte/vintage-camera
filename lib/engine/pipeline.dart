@@ -261,6 +261,33 @@ void vignette(Buf s, LensParams l) {
   }
 }
 
+/// The flash lights the middle of the frame more than its corners (the small
+/// reflector of a flashcube or bulb most of all). The capture's own flash light
+/// is already in the picture; this adds the old flash's narrower coverage.
+/// Light falloff with distance needs depth, which a photo does not have: not
+/// simulated (known-limitations.md).
+void flashCoverage(Buf s, FlashParams f) {
+  final k = switch (f.type) {
+    FlashType.flashcube || FlashType.bulbExternal => 0.5,
+    FlashType.builtIn => 0.32,
+    FlashType.hotshoeExternal => 0.22,
+    FlashType.none => 0.0,
+  };
+  if (k == 0) return;
+  for (var y = 0; y < s.h; y++) {
+    final ny = (y / (s.h - 1)) * 2 - 1;
+    for (var x = 0; x < s.w; x++) {
+      final nx = (x / (s.w - 1)) * 2 - 1;
+      final rr = (nx * nx + ny * ny) / 2;
+      final v = 1 - k * rr * (2 - rr);
+      final i = y * s.w + x;
+      s.r[i] *= v;
+      s.g[i] *= v;
+      s.b[i] *= v;
+    }
+  }
+}
+
 // ── tone and colour (display values 0–1) ────────────────────────────────────
 
 double toneCurve(Tone t, double v) {
@@ -282,8 +309,14 @@ double toneCurve(Tone t, double v) {
 
 double _luma(double r, double g, double b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
-void toneAndColor(Buf s, CameraProfile p) {
+/// [thin]: stops of underexposure past the film's latitude. The negative is
+/// thin; the lab prints it up as far as it can, so the print is murky rather
+/// than black: lifted, flat shadows with a warm-green fog.
+void toneAndColor(Buf s, CameraProfile p, {double thin = 0}) {
   final t = p.tone, c = p.color;
+  final th = thin.clamp(0.0, 5.0);
+  final flatten = 1 / (1 + 0.16 * th);
+  final fog = math.min(0.11, 0.028 * th);
   for (var i = 0; i < s.n; i++) {
     var r = _toGamma(s.r[i]), g = _toGamma(s.g[i]), b = _toGamma(s.b[i]);
     if (p.monochrome) {
@@ -311,6 +344,11 @@ void toneAndColor(Buf s, CameraProfile p) {
     r = toneCurve(t, r);
     g = toneCurve(t, g);
     b = toneCurve(t, b);
+    if (th > 0) {
+      r = fog * 1.05 + (0.3 + (r - 0.3) * flatten) * (1 - fog);
+      g = fog * 1.0 + (0.3 + (g - 0.3) * flatten) * (1 - fog);
+      b = fog * 0.8 + (0.3 + (b - 0.3) * flatten) * (1 - fog);
+    }
     // fade: dyes and paper colour in shadows and highlights
     if (!p.monochrome) {
       final l = _luma(r, g, b);
@@ -327,35 +365,89 @@ void toneAndColor(Buf s, CameraProfile p) {
 
 // ── film grain, dye clouds, sensor and video noise ──────────────────────────
 
+/// small-radius true gaussian (the box approximation spreads a 0.5 px grain
+/// over 3 px); falls back to [blur] for larger sigmas
+Float32List gaussBlur(Float32List c, int w, int h, double sigma) {
+  if (sigma < 0.2) return Float32List.fromList(c);
+  if (sigma > 2) return blur(c, w, h, sigma);
+  final r = (sigma * 3).ceil();
+  final k = List<double>.generate(2 * r + 1, (i) => math.exp(-((i - r) * (i - r)) / (2 * sigma * sigma)));
+  final sum = k.fold<double>(0, (a, b) => a + b);
+  for (var i = 0; i < k.length; i++) {
+    k[i] /= sum;
+  }
+  final tmp = Float32List(c.length), out = Float32List(c.length);
+  for (var y = 0; y < h; y++) {
+    final row = y * w;
+    for (var x = 0; x < w; x++) {
+      var a = 0.0;
+      for (var j = -r; j <= r; j++) {
+        a += c[row + (x + j).clamp(0, w - 1)] * k[j + r];
+      }
+      tmp[row + x] = a;
+    }
+  }
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      var a = 0.0;
+      for (var j = -r; j <= r; j++) {
+        a += tmp[(y + j).clamp(0, h - 1) * w + x] * k[j + r];
+      }
+      out[y * w + x] = a;
+    }
+  }
+  return out;
+}
+
+Float32List _unitNoise(Rng rng, int w, int h, double sigma) {
+  final n = w * h;
+  final f = Float32List(n);
+  for (var i = 0; i < n; i++) {
+    f[i] = rng.gauss();
+  }
+  final g = gaussBlur(f, w, h, sigma);
+  // blurring lowers the amplitude: bring it back to unit sigma
+  var sd = 0.0;
+  for (var i = 0; i < n; i += 7) {
+    sd += g[i] * g[i];
+  }
+  sd = math.sqrt(sd / (n / 7));
+  if (sd > 0) {
+    for (var i = 0; i < n; i++) {
+      g[i] /= sd;
+    }
+  }
+  return g;
+}
+
+/// Film grain in display values. Grain size is relative to the negative, not
+/// the phone: [GrainParams.size] 1 ≈ a 35 mm ISO 200–400 grain, which at the
+/// output sizes used here is about one pixel. Mostly luminance: the colour
+/// part of a negative's grain is a small fraction of it, and instant film has
+/// none (dye clouds are soft and low).
 void filmGrain(Buf s, CameraProfile p, int seed, double boost) {
   final gp = p.grain;
   if (gp.type == GrainType.none || gp.amount <= 0) return;
   final rng = Rng(seed);
-  // grain size is relative to the frame (a 35 mm grain, not a phone pixel)
   final px = gp.size * math.max(s.w, s.h) / 2000;
-  final field = Float32List(s.n);
-  for (var i = 0; i < s.n; i++) {
-    field[i] = rng.gauss();
-  }
-  var gf = blur(field, s.w, s.h, math.max(0, px - 0.5) * (gp.type == GrainType.dye ? 1.6 : 1));
-  // blurring lowers the amplitude: bring it back to unit sigma
-  var sd = 0.0;
-  for (var i = 0; i < s.n; i += 7) {
-    sd += gf[i] * gf[i];
-  }
-  sd = math.sqrt(sd / (s.n / 7));
-  final norm = sd > 0 ? 1 / sd : 1;
-  final amount = gp.amount * (1 + boost * (gp.underexposureBoost > 0 ? gp.underexposureBoost : 0.5));
-  // colour film: a little of the grain is per dye layer
-  final colorField = p.monochrome ? null : blur(Float32List.fromList(List.generate(s.n, (_) => rng.gauss())), s.w, s.h, px);
+  final dye = gp.type == GrainType.dye;
+  // correlation of the grain field: a grain smaller than a pixel is white noise
+  final sigma = dye ? px * 1.6 : math.max(0.0, px - 0.75) * 0.8;
+  final gf = _unitNoise(rng, s.w, s.h, sigma);
+  // underexposed negatives get grainier, but only up to a point: past it the
+  // print is just murky (the fog and lost contrast are in toneAndColor)
+  final b = math.min(boost, 2.5);
+  final amount = gp.amount * (1 + b * (gp.underexposureBoost > 0 ? gp.underexposureBoost : 0.5));
+  final colorField = p.monochrome || dye ? null : _unitNoise(rng, s.w, s.h, sigma + 0.6);
+  const colorShare = 0.18;
   for (var i = 0; i < s.n; i++) {
     final l = _luma(s.r[i], s.g[i], s.b[i]);
-    // most visible in the mid-tones, less in deep shadow and paper white
-    final wgt = 0.35 + 2.6 * l * (1 - l);
-    final n = gf[i] * norm * amount * wgt;
-    final cn = colorField == null ? 0.0 : colorField[i] * norm * amount * wgt * 0.35;
+    // most visible in the print's mid-tones and shadows, least in its whites
+    final wgt = 0.3 + 2.4 * l * (1 - l) + 0.25 * (1 - l);
+    final n = gf[i] * amount * wgt;
+    final cn = colorField == null ? 0.0 : colorField[i] * amount * wgt * colorShare;
     s.r[i] = (s.r[i] + n + cn).clamp(0.0, 1.0);
-    s.g[i] = (s.g[i] + n).clamp(0.0, 1.0);
+    s.g[i] = (s.g[i] + n - cn * 0.4).clamp(0.0, 1.0);
     s.b[i] = (s.b[i] + n - cn).clamp(0.0, 1.0);
   }
 }
@@ -550,6 +642,7 @@ RenderResult renderPhoto(img.Image capture, CameraProfile p, RenderOptions o) {
       }
     }
   }
+  if (exposure.flash) flashCoverage(s, p.flash);
   // lens
   s = lensGeometry(s, p.lens);
   edgeSoftness(s, p.lens);
@@ -564,7 +657,8 @@ RenderResult renderPhoto(img.Image capture, CameraProfile p, RenderOptions o) {
       }
     }
   }
-  toneAndColor(s, p);
+  final lu = p.exposure.latitudeUnder;
+  toneAndColor(s, p, thin: p.isFilm && lu != null ? math.max(0.0, -exposure.errorStops - lu) : 0);
 
   if (p.isVideo) {
     final lowLight = o.scene.measured ? _smooth(9, 4, o.scene.ev100) : 0.0;

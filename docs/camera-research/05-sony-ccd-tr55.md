@@ -26,7 +26,7 @@ Arquivo: [`parameters/sony-ccd-tr55.json`](parameters/sony-ccd-tr55.json). Orige
 |---|---|---|
 | `format` | fact | 4:3 |
 | `optics` | fact |  |
-| `exposure` | fact |  |
+| `exposure` | fact | vídeo NTSC: obturador no máximo 1/60 s por campo; com pouca luz o ganho (AGC) sobe em vez do tempo: o ruído vem do lowLight do vídeo. Abertura f/1.6–f/16: approximation |
 | `flash` | fact |  |
 | `video` | approximation | luma entre 240 e 280 linhas (fontes); croma ~1/6 da luma por ser subportadora de banda estreita (tuned); NTSC por falta de confirmação regional |
 | `render.tone` | tuned |  |
