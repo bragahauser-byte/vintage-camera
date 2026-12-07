@@ -16,7 +16,7 @@ Os limiares de nível abaixo vêm de **observação da comunidade**, não de doc
 
 | Conquista | Referência (zehfernandes) | bragahauser-byte | Situação |
 |---|---|---|---|
-| Pull Shark | x4 | **x1** | tem; próximo nível em 16 PRs mesclados |
+| Pull Shark | x4 | **x1** | tem; próximo nível em 16 PRs mesclados (15 com este PR) |
 | Pair Extraordinaire | x4 | — | falta; depende de coautoria real |
 | Quickdraw | x1 (nível único) | **x1** | completa |
 | YOLO | x1 (nível único) | **x1** | completa |
@@ -30,12 +30,23 @@ Hoje o perfil tem **3 de 7**. Dá para chegar a **6 de 7**, porque a Arctic Code
 
 | Conquista | x1 | x2 (bronze) | x3 (prata) | x4 (ouro) | Hoje |
 |---|---|---|---|---|---|
-| Pull Shark: PRs mesclados | 2 | 16 | 128 | 1024 | 3 mesclados |
+| Pull Shark: PRs mesclados | 2 | 16 | 128 | 1024 | 15 mesclados (com este PR) |
 | Pair Extraordinaire: PRs mesclados com commit em coautoria | 1 | 10 | 24 | 48 | 0 |
 | Starstruck: estrelas num único repositório | 16 | 128 | 512 | 4096 | 0 em todos |
 | Quickdraw: fechar issue/PR até 5 min depois de aberta | único | — | — | — | tem |
 | YOLO: mesclar PR sem revisão | único | — | — | — | tem |
 | Public Sponsor: patrocinar alguém publicamente | único | — | — | — | — |
+
+## Andamento (07/12/2026)
+
+| Data | Repositório | PRs mesclados | Trabalho |
+|---|---|---|---|
+| até 06/12 | vários | 3 | anteriores |
+| 07/12 | vintage-camera | #1–#8 | motor web, site de preview, GitHub Pages, EXIF de cena, tremido de mão |
+| 07/12 | album-poster | #1–#3 | motor de marmorização, editor, direção de arte e sistema generativo |
+| 07/12 | vintage-camera | este PR | atualização desta auditoria |
+
+**Total: 15 mesclados. Falta 1 para o Pull Shark x2**, que deve vir da próxima unidade real de trabalho. O emblema costuma aparecer algum tempo depois da mesclagem.
 
 ## O que não fazer
 
@@ -48,7 +59,7 @@ Estas práticas violam os termos do GitHub ou o propósito das conquistas, e nã
 
 ## Plano legítimo
 
-### Pull Shark x2: chegar a 16 PRs mesclados (faltam 13)
+### Pull Shark x2: chegar a 16 PRs mesclados
 
 Trabalho que **já está no roadmap** passa a ser feito em branch e PR, um PR por unidade real de trabalho:
 
