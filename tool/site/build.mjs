@@ -6,6 +6,7 @@
 // The engine (engine.js) is compiled separately with dart compile js.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { execSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
 
 const root = fileURLToPath(new URL("../../", import.meta.url))
@@ -64,4 +65,30 @@ const cameras = order.map((id) => {
 })
 writeFileSync(join(out, "cameras.json"), JSON.stringify(cameras, null, 1))
 writeFileSync(join(out, ".nojekyll"), "")
-console.log(`site → ${out} (${cameras.length} câmeras e configurações)`)
+
+// Cache busting. GitHub Pages serves every file with max-age=600, so after a
+// publish a browser can pair the new page with the old script, style or
+// engine for ten minutes. Every reference between our own files carries the
+// version of this build, so one release is always loaded together.
+const version = (process.env.GITHUB_SHA ?? (() => {
+  try { return execSync("git rev-parse HEAD", { cwd: root }).toString().trim() } catch { return String(Date.now()) }
+})()).slice(0, 10)
+const stamp = (file, pairs) => {
+  let t = readFileSync(join(out, file), "utf8")
+  for (const [from, to] of pairs) {
+    if (!t.includes(from)) throw new Error(`${file}: referência não encontrada: ${from}`)
+    t = t.split(from).join(to)
+  }
+  writeFileSync(join(out, file), t)
+}
+const v = `?v=${version}`
+stamp("index.html", [['href="camera.css"', `href="camera.css${v}"`], ['src="camera.js"', `src="camera.js${v}"`], ['href="manifest.webmanifest"', `href="manifest.webmanifest${v}"`], ['href="favicon.ico"', `href="favicon.ico${v}"`]])
+stamp("camera.js", [
+  ...["look", "store", "home", "compose"].map((m) => [`from "./${m}.js"`, `from "./${m}.js${v}"`]),
+  ['new Worker("worker.js")', `new Worker("worker.js${v}")`],
+  ["fetch(`profiles/${id}.json`)", "fetch(`profiles/${id}.json" + v + "`)"],
+  ['fetch("cameras.json")', `fetch("cameras.json${v}")`],
+  ['fetch("catalog.json")', `fetch("catalog.json${v}")`],
+])
+stamp("worker.js", [['importScripts("engine.js")', `importScripts("engine.js${v}")`]])
+console.log(`site → ${out} (${cameras.length} câmeras e configurações, versão ${version})`)
