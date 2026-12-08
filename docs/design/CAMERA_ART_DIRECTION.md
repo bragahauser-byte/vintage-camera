@@ -2,40 +2,47 @@
 
 O Vintage Camera e o Album Poster são projetos diferentes, com referências diferentes. Este documento vale só para o Vintage Camera.
 
-## Referências
+## O site é a câmera
 
-| Referência | O que se tirou dela |
-|---|---|
-| [Porto Rocha](https://www.portorocha.com/) (modo claro) | Coluna fixa de cartões à esquerda (400 px, margem de 8, cartões `#f4f4f4` com raio 10, miniatura de 64 px, título e descrição a 50%). Mídia grande à direita em painéis de raio 8, separados por 8 px. Tudo em 14 px, com a hierarquia vinda do tom e não do tamanho. Data e hora ao vivo no topo da coluna. |
-| [Tom of Finland](https://www.portorocha.com/tom-of-finland) | O modo escuro: preto, cartões `#1a1a1a`, texto `#e2e6e3` e a 50%. É a pele da câmera fora do visor (entrada, galeria, editor) e do painel "Na câmera". |
-| [United Flags of Fashion](https://www.portorocha.com/united-flags-of-fashion), [uff.cfda.com](https://uff.cfda.com/) | Uma grade rigorosa de objetos pequenos sobre o branco, com muito espaço vazio e rótulos de 11 a 13 px em caixa alta, a 50%. Virou o **Índice**: as dez câmeras × as sete cenas. |
+Decisão de 08/12/2026: não há página de apresentação. O endereço abre direto na entrada da câmera ("Dez câmeras no seu visor"), com três ações: **Abrir a câmera**, **Revelar uma foto existente** e **Galeria**. Tudo em modo escuro.
 
-## Tipografia
+## Cor e tipo
 
-**PP Pangram Sans** (Pangram Pangram Foundry). É um projeto pessoal e sem fins lucrativos.
-- **Light (300):** textos grandes (o nome da câmera na ficha, "Escolha uma câmera.", as frases de abertura dos painéis).
-- **Medium (500):** todo o resto, a 14 px, com a segunda linha a 50% de opacidade.
-- **Caixa alta, 11 a 12 px:** as cenas e os rótulos do índice.
+- Preto absoluto, e um amarelo (`#ffd60a`) para o que está ligado e para a ação principal.
+- Texto com as cores de rótulo do modo escuro da Apple:
+  - primário `#fff`;
+  - secundário `rgba(235,235,245,.6)`;
+  - terciário `rgba(235,235,245,.3)`;
+  - separador `rgba(84,84,88,.65)`.
+- **PP Pangram Sans** (Pangram Pangram Foundry), projeto pessoal e sem fins lucrativos:
+  - Semibold nos títulos;
+  - Medium no resto.
 
-A família não tem um peso Regular. A alternância é entre Light grande e Medium pequeno.
+## Liquid Glass
 
-## Duas camadas
+Os valores vêm do kit iOS 26 no arquivo do Mindflow: Button - Liquid Glass e Tab Bar, modo escuro.
 
-1. **Site** (`site/index.html`).
-   - Branco, com uma coluna de câmeras e painéis.
-   - Escolher uma câmera preenche os painéis:
-     - a cena sob uma divisória com o original;
-     - as outras seis cenas, de duas em duas;
-     - a ficha técnica.
-   - Depois vêm o painel preto da câmera, o índice, o motor e o estado.
-2. **Câmera** (`site/camera/`).
-   - O visor segue as capturas de `references/camera-ui/`:
-     - preto absoluto, grade 3×3 e cruz de foco amarela;
-     - cápsulas `#1c1c1e`, disparador branco, seletor Vídeo/Foto e painel de discos.
-   - Em volta dele, o modo escuro do Porto Rocha.
-   - Os botões são pílulas planas: `rgba(225,229,226,.1)`, e o amarelo só na ação principal.
+| Camada do kit | Valor | Na web |
+|---|---|---|
+| Fill + Shadow | opacidade 67%, sombra `0 8 40 rgba(0,0,0,.12)` | a mesma sombra |
+| ↳ | `rgba(204,204,204,.5)` color-burn | `backdrop-filter`: blur, saturação e contraste maiores, um pouco mais escuro |
+| ↳ | branco 6% sobre preto 60% | os mesmos gradientes, × 0,67 |
+| Glass Effect | `rgba(0,0,0,.2)` screen e a luz na borda | duas bordas internas de 0,5 px, mais claras no alto à esquerda |
+| Rótulos | `#f5f5f5` | `#f5f5f5` |
+
+- Vidro em todo botão que flutua: entrada, cabeçalhos (Voltar, Outra foto, Importar), ações do visualizador, cápsulas do visor, Vídeo/Foto, miniatura e troca de câmera.
+- A ação principal (Abrir a câmera, Revelar) é vidro tingido de amarelo.
+- O cartão do editor é um vidro maior, com a lista das câmeras (nome e década).
+
+## Visor
+
+Segue as capturas de `references/camera-ui/`:
+- preto, grade 3×3 e cruz de foco amarela;
+- disparador branco e painel de discos.
+
+As cápsulas agora são de vidro.
 
 ## Regras
 
 - Nenhum botão decorativo. Um recurso que o aparelho não tem aparece desativado ou é explicado.
-- Movimento só onde tem função: a divisória do antes/depois e o crescimento discreto da miniatura no índice.
+- Movimento só onde tem função.
