@@ -181,7 +181,8 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
   - os perfis;
   - um `cameras.json`, gerado a partir das tabelas de especificação das fichas de pesquisa, de modo que a página não afirma nada que a pesquisa não sustente;
 - **Motor no navegador:** `dart compile js -O2 -o dist/site/engine.js tool/web_engine/main.dart` (cerca de 590 KB). `site/worker.js` roda o motor fora da linha principal: `vcRender` revela, `vcScene` lê a luz do EXIF e `vcExpose` dá a exposição para o preview.
-- **Tipografia:** PP Pangram Sans (Pangram Pangram Foundry), em `site/fonts/`, usada num projeto pessoal sem fins lucrativos.
+- **Design system:** `site/tokens.css` é a fonte única de cores (System Colors e System Grays da Apple, nas quatro variantes), tipo, espaçamento e grid; `site/glass.js` monta o botão Liquid Glass. Tudo é claro, menos a tela de captura. Detalhes em `docs/design-system.md`.
+- **Tipografia:** a fonte do sistema (SF Pro em aparelhos Apple), peso Regular (400) nos controles. Nenhum arquivo de fonte é publicado.
 - **Publicação:** o workflow `.github/workflows/deploy-pages.yml` publica no GitHub Pages a cada mudança relevante na `main`. Só o artefato de `dist/site` é publicado.
 - **Fotos das cenas 01 a 06:** Carol M. Highsmith, Biblioteca do Congresso dos EUA, em **domínio público**, via Wikimedia Commons (LCCN 2013630348, 2011633904, 2011634607, 2011631571). Estão em `site/samples/`, fora do que é publicado, e **não** fazem parte do app.
 - **Cena 07:** a carta é desenhada pelo script de amostras.

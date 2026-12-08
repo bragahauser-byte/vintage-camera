@@ -1,0 +1,164 @@
+/* Vintage Camera — design tokens. The single source of truth for colour,
+   type, spacing, grid and the button component. Every other stylesheet and
+   script reads these custom properties; no colour is written anywhere else.
+
+   Colour: Apple's iOS/iPadOS system colours and system grays, Human Interface
+   Guidelines › Color (JSON data of the page, change log "Updated system color
+   values" of 9 June 2025, read 8 Dec 2026). Four variants each:
+     -l   Default, light appearance
+     -d   Default, dark appearance
+     -icl Increased contrast, light
+     -icd Increased contrast, dark
+   The gray variants were read from the page's image names (ios-default-…,
+   ios-accessible-…); see docs/design-system.md.
+
+   Appearance: every screen is light, except the capture screen, which is
+   dark (.theme-capture). "Increase contrast" (prefers-contrast: more) swaps
+   in the increased-contrast values. */
+
+:root {
+  /* ── system colours ─────────────────────────────────────────────────── */
+  --red-l: #FF383C;    --red-d: #FF4245;    --red-icl: #E9152D;    --red-icd: #FF6165;
+  --orange-l: #FF8D28; --orange-d: #FF9230; --orange-icl: #C55300; --orange-icd: #FFA056;
+  --yellow-l: #FFCC00; --yellow-d: #FFD600; --yellow-icl: #A16A00; --yellow-icd: #FEDF43;
+  --green-l: #34C759;  --green-d: #30D158;  --green-icl: #008932;  --green-icd: #4AD968;
+  --mint-l: #00C8B3;   --mint-d: #00DAC3;   --mint-icl: #008575;   --mint-icd: #54DFCB;
+  --teal-l: #00C3D0;   --teal-d: #00D2E0;   --teal-icl: #008198;   --teal-icd: #3BDDEC;
+  --cyan-l: #00C0E8;   --cyan-d: #3CD3FE;   --cyan-icl: #007EAE;   --cyan-icd: #6DD9FF;
+  --blue-l: #0088FF;   --blue-d: #0091FF;   --blue-icl: #1E6EF4;   --blue-icd: #5CB8FF;
+  --indigo-l: #6155F5; --indigo-d: #6D7CFF; --indigo-icl: #564ADE; --indigo-icd: #A7AAFF;
+  --purple-l: #CB30E0; --purple-d: #DB34F2; --purple-icl: #B02FC2; --purple-icd: #EA8DFF;
+  --pink-l: #FF2D55;   --pink-d: #FF375F;   --pink-icl: #E7124D;   --pink-icd: #FF8AC4;
+  --brown-l: #AC7F5E;  --brown-d: #B78A66;  --brown-icl: #956D51;  --brown-icd: #DBA679;
+
+  /* ── system grays ───────────────────────────────────────────────────── */
+  --gray-l: #8E8E93;  --gray-d: #8E8E93;  --gray-icl: #6C6C70;  --gray-icd: #AEAEB2;
+  --gray2-l: #AEAEB2; --gray2-d: #636366; --gray2-icl: #8E8E93; --gray2-icd: #7C7C80;
+  --gray3-l: #C7C7CC; --gray3-d: #48484A; --gray3-icl: #AEAEB2; --gray3-icd: #545456;
+  --gray4-l: #D1D1D6; --gray4-d: #3A3A3C; --gray4-icl: #BCBCC0; --gray4-icd: #444446;
+  --gray5-l: #E5E5EA; --gray5-d: #2C2C2E; --gray5-icl: #D8D8DC; --gray5-icd: #363638;
+  --gray6-l: #F2F2F7; --gray6-d: #1C1C1E; --gray6-icl: #EBEBF0; --gray6-icd: #242426;
+
+  /* ── semantic: light appearance (all screens but the capture) ───────── */
+  --accent: var(--blue-l);
+  --accent-on: #FFFFFF;                   /* label on an accent fill */
+  --accent-wash: rgba(0, 136, 255, 0.1);  /* selected row, chip */
+  --destructive: var(--red-l);
+  --system-gray: var(--gray-l);
+  --system-gray-2: var(--gray2-l);
+  --system-gray-3: var(--gray3-l);
+  --system-gray-4: var(--gray4-l);
+  --system-gray-5: var(--gray5-l);
+  --system-gray-6: var(--gray6-l);
+  --surface: #FFFFFF;
+  --surface-2: var(--gray6-l);            /* grouped background, cards */
+  --surface-camera: #000000;
+  --text: #1C1C1E;
+  --text-2: var(--gray-l);                /* secondary */
+  --text-3: var(--gray2-l);               /* tertiary, placeholders */
+  --separator: var(--gray4-l);
+  --focus: var(--blue-l);
+
+  /* ── type ───────────────────────────────────────────────────────────── */
+  /* SF Pro on Apple systems, the platform UI face elsewhere; no font file
+     is shipped for it. Regular (400) is the weight of every control. */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --weight-regular: 400;
+  --weight-emphasis: 600;                 /* titles only, never controls */
+  --size-body: 17px;   --leading-body: 22px;
+  --size-button: 17px; --leading-button: 18px;
+  --size-footnote: 13px; --leading-footnote: 18px;
+  --size-caption: 12px;
+  --size-title: 28px;  --leading-title: 34px;
+  --tracking-body: -0.41px;               /* SF Pro at 17 px */
+
+  /* ── spacing (4 px base) ────────────────────────────────────────────── */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --radius-card: 20px;
+  --radius-tile: 6px;
+
+  /* ── grid ───────────────────────────────────────────────────────────── */
+  --bp-tablet: 600px;   /* documentation only: media queries cannot read vars */
+  --bp-desktop: 1024px;
+  --container-max-width: 1440px;
+  --grid-desktop: 12; --grid-tablet: 8; --grid-mobile: 4;
+  --page-margin-desktop: 40px; --page-margin-tablet: 32px; --page-margin-mobile: 24px;
+  --gutter-desktop: 24px; --gutter-tablet: 20px; --gutter-mobile: 16px;
+  --cols: var(--grid-mobile);
+  --margin: var(--page-margin-mobile);
+  --gutter: var(--gutter-mobile);
+
+  /* ── button (Liquid Glass) ──────────────────────────────────────────── */
+  --button-height: 50px;
+  --button-height-compact: 44px;
+  --button-radius: 1000px;
+  --button-padding: 16px 20px;
+  --button-gap: 4px;
+  --button-backing-opacity: 0.94;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+@media (min-width: 600px) {
+  :root { --cols: var(--grid-tablet); --margin: var(--page-margin-tablet); --gutter: var(--gutter-tablet); }
+}
+@media (min-width: 1024px) {
+  :root { --cols: var(--grid-desktop); --margin: var(--page-margin-desktop); --gutter: var(--gutter-desktop); }
+}
+
+/* the capture screen: the only dark one */
+.theme-capture {
+  --accent: var(--blue-d);
+  --accent-wash: rgba(0, 145, 255, 0.18);
+  --destructive: var(--red-d);
+  --system-gray: var(--gray-d);
+  --system-gray-2: var(--gray2-d);
+  --system-gray-3: var(--gray3-d);
+  --system-gray-4: var(--gray4-d);
+  --system-gray-5: var(--gray5-d);
+  --system-gray-6: var(--gray6-d);
+  --surface: var(--surface-camera);
+  --surface-2: var(--gray6-d);
+  --text: #FFFFFF;
+  --text-2: rgba(235, 235, 245, 0.6);
+  --text-3: rgba(235, 235, 245, 0.3);
+  --separator: var(--gray4-d);
+  --focus: var(--blue-d);
+  color-scheme: dark;
+}
+
+/* Increase contrast */
+@media (prefers-contrast: more) {
+  :root {
+    --accent: var(--blue-icl);
+    --accent-wash: rgba(30, 110, 244, 0.14);
+    --destructive: var(--red-icl);
+    --system-gray: var(--gray-icl);
+    --system-gray-2: var(--gray2-icl);
+    --system-gray-3: var(--gray3-icl);
+    --system-gray-4: var(--gray4-icl);
+    --system-gray-5: var(--gray5-icl);
+    --system-gray-6: var(--gray6-icl);
+    --surface-2: var(--gray6-icl);
+    --text: #000000;
+    --text-2: var(--gray-icl);
+    --separator: var(--gray3-icl);
+    --focus: var(--blue-icl);
+  }
+  .theme-capture {
+    --accent: var(--blue-icd);
+    --destructive: var(--red-icd);
+    --system-gray: var(--gray-icd);
+    --system-gray-4: var(--gray4-icd);
+    --system-gray-6: var(--gray6-icd);
+    --surface-2: var(--gray6-icd);
+    --text-2: rgba(235, 235, 245, 0.8);
+    --separator: var(--gray3-icd);
+    --focus: var(--blue-icd);
+  }
+}

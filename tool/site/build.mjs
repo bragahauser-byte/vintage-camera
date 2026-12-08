@@ -82,9 +82,9 @@ const stamp = (file, pairs) => {
   writeFileSync(join(out, file), t)
 }
 const v = `?v=${version}`
-stamp("index.html", [['href="camera.css"', `href="camera.css${v}"`], ['src="camera.js"', `src="camera.js${v}"`], ['href="manifest.webmanifest"', `href="manifest.webmanifest${v}"`], ['href="favicon.ico"', `href="favicon.ico${v}"`]])
+stamp("index.html", [['href="tokens.css"', `href="tokens.css${v}"`], ['href="camera.css"', `href="camera.css${v}"`], ['src="camera.js"', `src="camera.js${v}"`], ['href="manifest.webmanifest"', `href="manifest.webmanifest${v}"`], ['href="favicon.ico"', `href="favicon.ico${v}"`]])
 stamp("camera.js", [
-  ...["look", "store", "home", "compose"].map((m) => [`from "./${m}.js"`, `from "./${m}.js${v}"`]),
+  ...["look", "store", "home", "glass", "compose"].map((m) => [`from "./${m}.js"`, `from "./${m}.js${v}"`]),
   ['new Worker("worker.js")', `new Worker("worker.js${v}")`],
   ["fetch(`profiles/${id}.json`)", "fetch(`profiles/${id}.json" + v + "`)"],
   ['fetch("cameras.json")', `fetch("cameras.json${v}")`],

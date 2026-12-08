@@ -2,6 +2,8 @@
 
 O Vintage Camera e o Album Poster são projetos diferentes, com referências diferentes. Este documento vale só para o Vintage Camera.
 
+> **Substituído em 08/12/2026 pelo design system claro:** ver `docs/design-system.md`. Cores, tipo e Liquid Glass abaixo descrevem a versão escura anterior e ficam como histórico.
+
 ## O site é a câmera
 
 Decisão de 08/12/2026: não há página de apresentação. O endereço abre direto na entrada da câmera ("Dez câmeras no seu visor"), com três ações: **Abrir a câmera**, **Revelar uma foto existente** e **Galeria**. Tudo em modo escuro.

@@ -5,37 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Vintage Camera</title>
   <meta name="description" content="Fotografe com câmeras e filmes históricos no navegador: preview ao vivo, revelação pelo motor de imagem com curvas de filme publicadas, vídeo Video8 e galeria local.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="preload" href="fonts/PPPangramSans-Medium.otf" as="font" type="font/otf" crossorigin>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="camera.css">
 </head>
 <body data-mode="photo">
-  <!-- home: the light of a film moving behind three ways in. Permission is asked only after a tap. -->
+  <!-- home: white, the title, the local time and the ways in. Permission is asked only after a tap. -->
   <section class="home" id="gate" aria-labelledby="homeTitle">
-    <canvas class="home-bg" id="homeBg" aria-hidden="true"></canvas>
-    <header class="home-top">
+    <header class="home-top page grid">
       <h1 class="home-title" id="homeTitle">Vintage Camera</h1>
       <p class="home-clock"><span class="soft" id="clockPlace"></span> <time id="clock"></time></p>
     </header>
-    <div class="home-body">
-      <p class="home-lede">Câmeras e filmes de outras décadas no seu visor. <span class="soft">A imagem é processada no aparelho: nada é enviado.</span></p>
-      <p class="home-status" id="gateStatus" role="status" aria-live="polite"></p>
-    </div>
-    <nav class="home-nav" aria-label="Principal">
-      <button class="home-pill" id="openCam">Câmera</button>
-      <button class="home-pill" id="gateImport">Revelar</button>
-      <button class="home-pill" id="gateGallery">Galeria</button>
+    <p class="home-status page" id="gateStatus" role="status" aria-live="polite"></p>
+    <nav class="home-nav page grid" aria-label="Principal">
+      <button class="btn primary" id="openCam">Câmera</button>
+      <button class="btn" id="gateCollection">Coleção</button>
+      <button class="btn" id="gateImport">Revelar</button>
+      <button class="btn" id="gateGallery">Galeria</button>
     </nav>
   </section>
 
-  <main class="cam" id="cam" hidden>
+  <!-- the collection: every camera and film configuration, on white -->
+  <section class="sheet collection" id="collection" hidden aria-labelledby="colTitle">
+    <header class="sheet-head page">
+      <button class="btn small" id="colClose"><span class="lg__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Voltar</button>
+      <h2 id="colTitle">Câmeras</h2>
+      <span></span>
+    </header>
+    <div class="page">
+      <div class="col-filters" id="colFilters" role="radiogroup" aria-label="Filtrar"></div>
+      <div class="col-grid grid" id="colGrid"></div>
+    </div>
+  </section>
+
+  <main class="cam theme-capture" id="cam" hidden>
     <div class="vf" id="vf">
       <video id="video" playsinline muted autoplay></video>
       <canvas id="view" aria-label="Visor"></canvas>
@@ -50,10 +60,10 @@
 
     <header class="top">
       <div class="top-left">
-        <button class="pill back-btn" id="camBack" aria-label="Sair da câmera e voltar ao início"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="pill fmt" id="fmt" aria-label="Formato e filme"></button>
+        <button class="pill back-btn lg-host" id="camBack" aria-label="Sair da câmera e voltar ao início"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <button class="pill fmt lg-host" id="fmt" aria-label="Formato e filme"></button>
       </div>
-      <div class="pill row" role="toolbar" aria-label="Ajustes rápidos">
+      <div class="pill row lg-host" role="toolbar" aria-label="Ajustes rápidos">
         <button class="ico" id="qScene" aria-label="Luz da cena"></button>
         <button class="ico" id="qFlash" aria-label="Flash"></button>
         <button class="ico" id="qTimer" aria-label="Temporizador"></button>
@@ -70,53 +80,59 @@
       <div class="zoom" id="zoom" role="group" aria-label="Zoom"></div>
       <button class="shutter" id="shutter" aria-label="Fotografar"><span></span></button>
       <div class="bottom">
-        <button class="thumb" id="thumb" aria-label="Galeria"><img id="thumbImg" alt=""><span class="ring" id="thumbRing"></span></button>
-        <div class="modes" role="radiogroup" aria-label="Modo">
+        <button class="thumb lg-host" id="thumb" aria-label="Galeria"><img id="thumbImg" alt=""><span class="ring" id="thumbRing"></span></button>
+        <div class="modes lg-host" role="radiogroup" aria-label="Modo">
           <button role="radio" data-mode="video" aria-checked="false">Vídeo</button>
           <button role="radio" data-mode="photo" aria-checked="true">Foto</button>
         </div>
-        <button class="flip" id="flip" aria-label="Trocar entre câmera frontal e traseira"></button>
+        <button class="flip lg-host" id="flip" aria-label="Trocar entre câmera frontal e traseira"></button>
       </div>
     </div>
 
-    <section class="panel" id="panel" hidden aria-label="Ajustes">
-      <div class="panel-grid" id="panelGrid"></div>
-      <div class="panel-detail" id="panelDetail"></div>
-    </section>
   </main>
+
+  <!-- settings of the capture: a light sheet over the camera -->
+  <section class="panel" id="panel" hidden aria-label="Ajustes">
+    <div class="panel-grid" id="panelGrid"></div>
+    <div class="panel-detail" id="panelDetail"></div>
+  </section>
 
   <!-- gallery and viewer -->
   <section class="sheet" id="gallery" hidden aria-label="Galeria">
-    <header class="sheet-head">
-      <button class="btn small glass" id="galClose"><span aria-hidden="true">←</span> Voltar</button>
+    <header class="sheet-head page">
+      <button class="btn small" id="galClose"><span class="lg__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Voltar</button>
       <h2>Galeria</h2>
-      <label class="btn small glass">Importar<input type="file" id="galImport" accept="image/*" hidden></label>
+      <label class="btn small">Importar<input type="file" id="galImport" accept="image/*" hidden></label>
     </header>
-    <p class="sheet-note">Fica guardada só neste navegador. Baixe o que quiser manter.</p>
-    <div class="gal-grid" id="galGrid"></div>
-    <p class="empty" id="galEmpty" hidden>Nenhuma foto ainda. Fotografe, grave com a Handycam ou importe uma foto.</p>
+    <div class="page">
+      <p class="sheet-note">Fica guardada só neste navegador. Baixe o que quiser manter.</p>
+      <div class="gal-grid grid" id="galGrid"></div>
+      <p class="empty" id="galEmpty" hidden>Nenhuma foto ainda. Fotografe, grave com a Handycam ou importe uma foto.</p>
+    </div>
   </section>
 
   <section class="sheet viewer" id="viewer" hidden aria-label="Foto">
-    <header class="sheet-head">
-      <button class="btn small glass" id="vClose"><span aria-hidden="true">←</span> Galeria</button>
+    <header class="sheet-head page">
+      <button class="btn small" id="vClose"><span class="lg__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Galeria</button>
       <p class="v-title" id="vTitle"></p>
       <span></span>
     </header>
-    <div class="v-stage" id="vStage"></div>
-    <p class="v-info" id="vInfo"></p>
-    <div class="v-actions" id="vActions"></div>
+    <div class="page">
+      <div class="v-stage" id="vStage"></div>
+      <p class="v-info" id="vInfo"></p>
+      <div class="v-actions" id="vActions"></div>
+    </div>
   </section>
 
   <!-- develop: any photo, any camera and film -->
   <section class="sheet editor" id="editor" hidden aria-label="Revelar uma foto">
-    <header class="sheet-head">
-      <button class="btn small glass" id="eClose"><span aria-hidden="true">←</span> Voltar</button>
+    <header class="sheet-head page">
+      <button class="btn small" id="eClose"><span class="lg__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>Voltar</button>
       <h2>Revelar</h2>
-      <button class="btn small glass" id="eOther">Outra foto</button>
+      <button class="btn small" id="eOther">Outra foto</button>
     </header>
     <input type="file" id="eFile" accept="image/*" hidden>
-    <div class="e-body">
+    <div class="e-body page grid">
       <div class="e-stage" id="eStage">
         <canvas id="eView" aria-label="Prévia"></canvas>
         <div class="e-compare" id="eCompare" hidden>
@@ -127,30 +143,30 @@
         </div>
         <div class="e-empty" id="eHint">
           <p>Escolha uma foto do aparelho para revelar com qualquer câmera e filme.</p>
-          <button class="btn glass primary" id="ePick">Escolher foto</button>
+          <button class="btn primary" id="ePick">Escolher foto</button>
         </div>
       </div>
-      <div class="e-side glass-card">
+      <div class="e-side card">
         <p class="e-title">Câmera</p>
         <div class="e-models" id="eModels" role="radiogroup" aria-label="Câmera"></div>
         <div class="e-config" id="eConfig"></div>
         <label class="field">Luz da cena<select id="eEv"></select></label>
         <label class="check"><input type="checkbox" id="eFlash"> Flash disparado</label>
-        <button class="btn glass primary wide" id="eRun" disabled>Revelar</button>
+        <button class="btn primary wide" id="eRun" disabled>Revelar</button>
         <p class="e-status" id="eStatus" role="status" aria-live="polite"></p>
         <div class="e-after" id="eAfter" hidden>
-          <a class="btn glass primary" id="eSave" download>Baixar</a>
-          <button class="btn glass" id="eToggle" aria-pressed="true">Antes e depois</button>
-          <button class="btn glass" id="eAgain">Ajustar e revelar de novo</button>
+          <a class="btn primary" id="eSave" download>Baixar</a>
+          <button class="btn" id="eToggle" aria-pressed="true">Antes e depois</button>
+          <button class="btn" id="eAgain">Ajustar e revelar de novo</button>
         </div>
       </div>
     </div>
   </section>
 
   <div class="confirm" id="confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
-    <div class="confirm-box glass-card">
+    <div class="confirm-box card">
       <p id="confirmText"></p>
-      <div class="row"><button class="btn glass" id="confirmNo">Cancelar</button><button class="btn danger" id="confirmYes">Apagar</button></div>
+      <div class="row"><button class="btn" id="confirmNo">Cancelar</button><button class="btn destructive" id="confirmYes">Apagar</button></div>
     </div>
   </div>
 

@@ -9,6 +9,7 @@
 import { Look } from "./look.js"
 import * as store from "./store.js"
 import { startHome } from "./home.js"
+import { startGlass } from "./glass.js"
 import { compose, choices, LEGACY_FILM_BODIES } from "./compose.js"
 
 const $ = (s, r = document) => r.querySelector(s)
@@ -315,7 +316,9 @@ async function selectCamera(id, { quiet = false } = {}) {
   for (const b of document.querySelectorAll("#models button")) b.setAttribute("aria-checked", String(b.dataset.id === id))
   $(`#models button[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: quiet ? "auto" : "smooth" })
   const [a, b] = formatLabel(p)
-  $("#fmt").innerHTML = `${a}<sub>${b}</sub>`
+  // the label has its own span: the button also holds the glass layers
+  const fl = $("#fmt .fmt-label") ?? $("#fmt").appendChild(el("span", { class: "fmt-label" }))
+  fl.innerHTML = `${a}<sub>${b}</sub>`
   $("#fmt").title = [p.format.note, p.optics?.lensName].filter(Boolean).join(" · ")
   updateQuick()
   if (S.panel) renderPanel()
@@ -338,7 +341,7 @@ async function refreshExposure() {
 }
 function renderModels() {
   $("#models").replaceChildren(
-    el("p", { class: "models-title" }, "Câmeras"),
+    el("p", { class: "models-title" }, "Câmeras", el("button", { on: { click: () => go("colecao") } }, "Ver coleção")),
     ...S.cameras.map((c, i) =>
       el("button", { role: "radio", "aria-checked": String(c.id === S.cam), "data-id": c.id, on: { click: () => selectCamera(c.id) } },
         el("span", { class: "n" }, String(i + 1).padStart(2, "0")),
@@ -851,12 +854,12 @@ async function renderViewer(id) {
   const file = new File([it.blob], name, { type: it.blob.type })
   const canShare = navigator.canShare?.({ files: [file] })
   $("#vActions").replaceChildren(
-    el("a", { class: "btn glass primary", href: url(it.blob), download: name }, "Baixar"),
-    canShare ? el("button", { class: "btn glass", on: { click: () => navigator.share({ files: [file], title: it.cameraName }).catch(() => {}) } }, "Compartilhar") : null,
-    it.kind === "video" ? el("button", { class: "btn glass", on: { click: () => extractFrame(media, it) } }, "Extrair quadro") : null,
-    it.original ? el("button", { class: "btn glass", on: { click: () => openEditor(it.original, { from: it }) } }, "Revelar com outra câmera") : null,
-    it.camera === "polaroid-sx70" && it.kind === "photo" ? el("button", { class: "btn glass", on: { click: () => develop(media) } }, "Ver revelar de novo") : null,
-    el("button", { class: "btn glass danger-text", on: { click: () => confirmDelete(it) } }, "Apagar"),
+    el("a", { class: "btn primary", href: url(it.blob), download: name }, "Baixar"),
+    canShare ? el("button", { class: "btn", on: { click: () => navigator.share({ files: [file], title: it.cameraName }).catch(() => {}) } }, "Compartilhar") : null,
+    it.kind === "video" ? el("button", { class: "btn", on: { click: () => extractFrame(media, it) } }, "Extrair quadro") : null,
+    it.original ? el("button", { class: "btn", on: { click: () => openEditor(it.original, { from: it }) } }, "Revelar com outra câmera") : null,
+    it.camera === "polaroid-sx70" && it.kind === "photo" ? el("button", { class: "btn", on: { click: () => develop(media) } }, "Ver revelar de novo") : null,
+    el("button", { class: "btn destructive", on: { click: () => confirmDelete(it) } }, "Apagar"),
   )
 }
 $("#vClose").onclick = () => back()
@@ -897,6 +900,9 @@ function enterEditor() {
   renderEditorModels()
   $("#eHint").hidden = Boolean(E.bitmap)
   if (!E.bitmap) {
+    // nothing to read yet: the scene light is chosen once there is a photo
+    $("#eEv").replaceChildren(el("option", { value: "" }, "Depois de escolher a foto"))
+    $("#eEv").disabled = true
     $("#eView").hidden = true
     $("#eCompare").hidden = true
     $("#eAfter").hidden = true
@@ -942,6 +948,7 @@ async function loadEditorFile(file) {
     el("option", { value: "" }, "Não sei: tratar como bem exposta"),
   )
   evSel.value = E.exif ? "exif" : "13"
+  evSel.disabled = false
   $("#eFlash").checked = Boolean(E.exif?.flashFired)
   $("#eHint").hidden = true
   $("#eRun").disabled = false
@@ -1052,13 +1059,37 @@ $("#eRun").onclick = async () => {
 }
 $("#gateImport").onclick = () => { pickPhoto(); openEditor(null) }
 
+// ── collection: every camera and configuration, to pick one and shoot ──────
+const COL_FILTERS = [["all", "Todas"], ["film", "Filme"], ["catalog", "Filme e lente"], ["instant", "Instantânea"], ["digital", "Digital e vídeo"]]
+let colFilter = "all"
+const colKind = (c) => (c.config ? "catalog" : c.video || c.digital ? "digital" : c.id === "polaroid-sx70" ? "instant" : "film")
+function renderCollection() {
+  $("#colFilters").replaceChildren(...COL_FILTERS.map(([v, l]) =>
+    el("button", { class: "chip", role: "radio", "aria-checked": String(v === colFilter), on: { click: () => { colFilter = v; renderCollection() } } }, l)))
+  const list = S.cameras.filter((c) => colFilter === "all" || colKind(c) === colFilter || (colFilter === "film" && colKind(c) === "catalog"))
+  $("#colGrid").replaceChildren(...list.map((c) => {
+    const i = S.cameras.indexOf(c)
+    const cur = c.id === S.cam
+    return el("button", { class: "col-card", "aria-current": String(cur), on: { click: async () => { await selectCamera(c.id, { quiet: true }); go("camera", { replace: true }) } } },
+      el("span", { class: "n" }, String(i + 1).padStart(2, "0")),
+      el("span", { class: "name" }, nameOf(c.id)),
+      el("span", { class: "what" }, c.technology ?? ""),
+      el("span", { class: "meta" },
+        c.decade && c.decade !== "—" ? el("span", {}, decadeOf({ ...c, sub: null })) : null,
+        c.filmIso ? el("span", {}, `ISO ${c.filmIso}`) : null,
+        cur ? el("span", { class: "sel" }, "Selecionada") : null))
+  }))
+}
+$("#gateCollection").onclick = () => go("colecao")
+$("#colClose").onclick = () => back()
+
 // ── navigation ───────────────────────────────────────────────────────────────
 // One screen at a time, each with its own address: home (no hash), #camera,
 // #revelar, #galeria and #foto/<id>. Every move goes through history, so the
 // browser's back button, the on-screen back buttons and Escape all do the
 // same thing, and no screen is a dead end. history.state.depth counts the
 // steps taken inside the app: at 0 "back" goes home instead of leaving.
-const SCREENS = { "": "gate", camera: "cam", revelar: "editor", galeria: "gallery", foto: "viewer" }
+const SCREENS = { "": "gate", camera: "cam", colecao: "collection", revelar: "editor", galeria: "gallery", foto: "viewer" }
 let route = null
 const parseRoute = (h) => {
   const [name, arg] = h.replace(/^#/, "").split("/")
@@ -1085,6 +1116,9 @@ async function show(r) {
   else if (r.name === "galeria") await renderGallery()
   else if (r.name === "foto") await renderViewer(Number(r.arg))
   else if (r.name === "revelar") enterEditor()
+  else if (r.name === "colecao") renderCollection()
+  // the browser's own bars follow the screen: black only while capturing
+  document.querySelector('meta[name="theme-color"]').content = r.name === "camera" ? "#000000" : "#FFFFFF"
 }
 addEventListener("popstate", () => show(parseRoute(location.hash)))
 document.addEventListener("keydown", (e) => {
@@ -1097,7 +1131,8 @@ document.addEventListener("keydown", (e) => {
 // ── start ────────────────────────────────────────────────────────────────────
 $("#openCam").onclick = () => { gateStatus(""); go("camera") }
 $("#flip").innerHTML = I.flip
-startHome({ canvas: $("#homeBg"), home: $("#gate"), clock: $("#clock"), place: $("#clockPlace") })
+startHome({ home: $("#gate"), clock: $("#clock"), place: $("#clockPlace") })
+startGlass()
 try {
   const [cams, cat] = await Promise.all([fetch("cameras.json").then((r) => r.json()), fetch("catalog.json").then((r) => r.json())])
   S.cameras = cams
