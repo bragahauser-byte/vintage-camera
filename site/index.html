@@ -17,19 +17,23 @@
   <link rel="stylesheet" href="camera.css">
 </head>
 <body data-mode="photo">
-  <!-- home: white, the title, the local time and the ways in. Permission is asked only after a tap. -->
+  <!-- home: waves of colour, the title, the local time and the ways in. Permission is asked only after a tap. -->
   <section class="home" id="gate" aria-labelledby="homeTitle">
-    <header class="home-top page grid">
+    <canvas class="home-bg" id="homeBg" aria-hidden="true"></canvas>
+    <header class="home-top page">
       <h1 class="home-title" id="homeTitle">Vintage Camera</h1>
       <p class="home-clock"><span class="soft" id="clockPlace"></span> <time id="clock"></time></p>
     </header>
     <p class="home-status page" id="gateStatus" role="status" aria-live="polite"></p>
-    <nav class="home-nav page grid" aria-label="Principal">
-      <button class="btn primary" id="openCam">Câmera</button>
-      <button class="btn" id="gateCollection">Coleção</button>
-      <button class="btn" id="gateImport">Revelar</button>
-      <button class="btn" id="gateGallery">Galeria</button>
-    </nav>
+    <footer class="home-foot page">
+      <nav class="home-nav" aria-label="Principal">
+        <button class="btn primary" id="openCam">Câmera</button>
+        <button class="btn clear" id="gateImport">Revelar</button>
+        <button class="btn clear" id="gateGallery">Galeria</button>
+        <button class="btn clear" id="gateCollection">Coleção</button>
+      </nav>
+      <p class="credit">Created by <a href="https://bragahouser.com.br/" target="_blank" rel="noopener">Gabriel Braga</a></p>
+    </footer>
   </section>
 
   <!-- the collection: every camera and film configuration, on white -->
@@ -61,20 +65,16 @@
     <header class="top">
       <div class="top-left">
         <button class="pill back-btn lg-host" id="camBack" aria-label="Sair da câmera e voltar ao início"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-        <button class="pill fmt lg-host" id="fmt" aria-label="Formato e filme"></button>
       </div>
+      <button class="pill cam-menu lg-host" id="camMenu" aria-haspopup="dialog" aria-expanded="false" aria-controls="camsPanel"><span class="cam-menu-label"><span class="cam-menu-kicker">Câmeras</span><span class="cam-menu-name" id="camName"></span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
       <div class="pill row lg-host" role="toolbar" aria-label="Ajustes rápidos">
-        <button class="ico" id="qScene" aria-label="Luz da cena"></button>
         <button class="ico" id="qFlash" aria-label="Flash"></button>
-        <button class="ico" id="qTimer" aria-label="Temporizador"></button>
         <button class="ico" id="qMore" aria-label="Mais ajustes" aria-expanded="false"></button>
       </div>
     </header>
 
     <p class="expo" id="expo" aria-live="polite"></p>
     <p class="toast" id="toast" role="status" aria-live="polite"></p>
-
-    <aside class="models" id="models" aria-label="Câmeras"></aside>
 
     <div class="controls">
       <div class="zoom" id="zoom" role="group" aria-label="Zoom"></div>
@@ -90,6 +90,15 @@
     </div>
 
   </main>
+
+  <!-- the cameras: opened from the menu at the top of the capture -->
+  <section class="panel cams" id="camsPanel" hidden role="dialog" aria-labelledby="camsTitle">
+    <header class="cams-head">
+      <h2 id="camsTitle">Câmeras</h2>
+      <button class="btn small" id="camsClose">Fechar</button>
+    </header>
+    <div class="cams-list" id="camsList" role="radiogroup" aria-labelledby="camsTitle"></div>
+  </section>
 
   <!-- settings of the capture: a light sheet over the camera -->
   <section class="panel" id="panel" hidden aria-label="Ajustes">

@@ -242,6 +242,7 @@ function leaveCamera() {
   S.countdownAbort = true
   $("#countdown").hidden = true
   closePanel()
+  closeCams()
   stopStream()
   mic?.getTracks().forEach((t) => t.stop())
   mic = null
@@ -313,13 +314,12 @@ async function selectCamera(id, { quiet = false } = {}) {
   if (mode !== S.mode) setMode(mode, { fromCamera: true })
   if (!(p.flash?.type && p.flash.type !== "none")) S.flash = false
   await refreshExposure()
-  for (const b of document.querySelectorAll("#models button")) b.setAttribute("aria-checked", String(b.dataset.id === id))
-  $(`#models button[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: quiet ? "auto" : "smooth" })
+  // the chosen camera stays named, discreetly, in the menu at the top
   const [a, b] = formatLabel(p)
-  // the label has its own span: the button also holds the glass layers
-  const fl = $("#fmt .fmt-label") ?? $("#fmt").appendChild(el("span", { class: "fmt-label" }))
-  fl.innerHTML = `${a}<sub>${b}</sub>`
-  $("#fmt").title = [p.format.note, p.optics?.lensName].filter(Boolean).join(" · ")
+  $("#camName").textContent = shortOf(id)
+  $("#camMenu").title = [nameOf(id), `${a} ${b}`.trim(), p.optics?.lensName].filter(Boolean).join(" · ")
+  $("#camMenu").setAttribute("aria-label", `Câmeras: ${nameOf(id)}`)
+  if (!$("#camsPanel").hidden) renderCams()
   updateQuick()
   if (S.panel) renderPanel()
 }
@@ -339,18 +339,36 @@ async function refreshExposure() {
     ? `${nameOf(S.cam)} · Video8 NTSC · 640×480${S.scene == null ? "" : err ? ` · ${err > 0 ? "+" : "−"}${Math.abs(err).toFixed(1).replace(".", ",")} EV` : ""}`
     : `ISO ${e.iso} · ${shutterText(e.shutterS)} · f/${fText(e.fNumber)}${S.scene == null ? " · luz da cena: auto" : ` · ${err >= 0 ? "+" : "−"}${Math.abs(err).toFixed(1).replace(".", ",")} EV`}`
 }
-function renderModels() {
-  $("#models").replaceChildren(
-    el("p", { class: "models-title" }, "Câmeras", el("button", { on: { click: () => go("colecao") } }, "Ver coleção")),
-    ...S.cameras.map((c, i) =>
-      el("button", { role: "radio", "aria-checked": String(c.id === S.cam), "data-id": c.id, on: { click: () => selectCamera(c.id) } },
-        el("span", { class: "n" }, String(i + 1).padStart(2, "0")),
-        el("span", { class: "name" }, isTouch || innerWidth < 900 ? shortOf(c.id) : nameOf(c.id)),
-        el("span", { class: "dec" }, decadeOf(c)),
-      )),
-  )
-  $("#models").setAttribute("role", "radiogroup")
+// ── the CAMERAS menu: the list lives in a panel, not over the picture ──────
+const formatOf = (c) => (c.video ? "Video8" : c.digital ? "digital" : /120/.test(c.technology) ? "120" : /126/.test(c.technology) ? "126" : /620/.test(c.technology) ? "620" : c.id === "polaroid-sx70" ? "SX-70" : /35 ?mm|135/.test(c.technology) ? "35 mm" : "")
+const filmOf = (c) => (c.sub ?? (c.video ? "fita Video8" : c.digital ? null : c.filmIso ? `ISO ${c.filmIso}` : null))
+function renderCams() {
+  $("#camsList").replaceChildren(...S.cameras.map((c, i) => {
+    const on = c.id === S.cam
+    const year = c.decade && c.decade !== "—" ? decadeOf({ ...c, sub: null }) : null
+    return el("button", { class: "cam-row", role: "radio", "aria-checked": String(on), on: { click: async () => { closeCams(); await selectCamera(c.id) } } },
+      el("span", { class: "n", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")),
+      el("span", { class: "cam-row-main" },
+        el("span", { class: "name" }, nameOf(c.id)),
+        el("span", { class: "meta" }, [year, formatOf(c), filmOf(c)].filter(Boolean).join(" · "))),
+      el("span", { class: "check", "aria-hidden": "true", html: on ? '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : "" }))
+  }))
 }
+function openCams() {
+  closePanel()
+  renderCams()
+  $("#camsPanel").hidden = false
+  $("#camMenu").setAttribute("aria-expanded", "true")
+  ;($("#camsList [aria-checked=true]") ?? $("#camsList button"))?.focus({ preventScroll: false })
+}
+function closeCams() {
+  if ($("#camsPanel").hidden) return false
+  $("#camsPanel").hidden = true
+  $("#camMenu").setAttribute("aria-expanded", "false")
+  return true
+}
+$("#camMenu").onclick = () => (closeCams() ? null : openCams())
+$("#camsClose").onclick = () => { closeCams(); $("#camMenu").focus() }
 // [short, full]: the short one fits a chip on a phone
 const NAMES = {
   "brownie-hawkeye-flash": ["Brownie Hawkeye", "Kodak Brownie Hawkeye Flash"],
@@ -453,9 +471,6 @@ $("#vf").addEventListener("click", async (e) => {
 const hasFlash = () => { const p = S.current; return Boolean(p?.flash?.type && p.flash.type !== "none") }
 const torchOk = () => S.caps.torch === true
 function updateQuick() {
-  const sc = SCENES.find((s) => s.ev === S.scene) ?? SCENES[0]
-  $("#qScene").innerHTML = I[sc.icon] + `<b>${sc.ev == null ? "A" : sc.ev}</b>`
-  $("#qScene").title = `Luz da cena: ${sc.long}`
   const fl = $("#qFlash")
   if (S.mode === "video") {
     fl.innerHTML = I.torch
@@ -468,9 +483,6 @@ function updateQuick() {
     fl.classList.toggle("on", S.flash)
     fl.classList.toggle("off", !hasFlash())
   }
-  const tm = $("#qTimer")
-  tm.innerHTML = I.timer + (S.timer ? `<b>${S.timer}</b>` : "")
-  tm.classList.toggle("on", S.timer > 0)
   $("#qMore").innerHTML = I.dots
   $("#grid3").hidden = !S.grid
 }
@@ -504,13 +516,11 @@ async function setScene(ev) {
   if (S.panel) renderPanel()
 }
 $("#qFlash").onclick = toggleFlash
-$("#qTimer").onclick = cycleTimer
-$("#qScene").onclick = () => openPanel("scene")
 $("#qMore").onclick = () => (S.panel ? closePanel() : openPanel(null))
-$("#fmt").onclick = () => (S.panel ? closePanel() : openPanel(choicesOf(S.cam) && S.mode === "photo" ? "film" : null))
 $("#camBack").onclick = () => back()
 
 function openPanel(detail) {
+  closeCams()
   S.panel = { detail }
   $("#panel").hidden = false
   $("#qMore").setAttribute("aria-expanded", "true")
@@ -1125,13 +1135,14 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return
   if (!$("#confirm").hidden) { $("#confirm").hidden = true; return }
   if (S.panel) { closePanel(); return }
+  if (closeCams()) { $("#camMenu").focus(); return }
   if (route?.name) { e.preventDefault(); back() }
 })
 
 // ── start ────────────────────────────────────────────────────────────────────
 $("#openCam").onclick = () => { gateStatus(""); go("camera") }
 $("#flip").innerHTML = I.flip
-startHome({ home: $("#gate"), clock: $("#clock"), place: $("#clockPlace") })
+startHome({ canvas: $("#homeBg"), home: $("#gate"), clock: $("#clock"), place: $("#clockPlace") })
 startGlass()
 try {
   const [cams, cat] = await Promise.all([fetch("cameras.json").then((r) => r.json()), fetch("catalog.json").then((r) => r.json())])
@@ -1144,7 +1155,6 @@ if (!look) gateStatus("Este navegador não tem WebGL2: o visor não consegue mos
 if (!camById(S.cam)) S.cam = "contax-t2"
 if (!camById(S.lastStill) || camById(S.lastStill).video) S.lastStill = "contax-t2"
 E.cam = S.lastStill
-renderModels()
 await selectCamera(S.cam, { quiet: true }).catch(() => selectCamera("contax-t2", { quiet: true }))
 const last = await store.latest().catch(() => null)
 setThumb(last?.thumb ?? null)

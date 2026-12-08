@@ -135,30 +135,64 @@ svg.fill { fill: currentColor; stroke: none; }
 .card { background: var(--surface-2); border-radius: var(--radius-card); }
 
 /* ── home ──────────────────────────────────────────────────────────────────
-   White. Title at the top left, the local time at the top right, the ways in
-   at the bottom, all on the grid. Exactly the viewport: never scrolls. */
+   Waves of colour (home.js) behind white type: title at the top left, the
+   local time at the top right, the ways in at the bottom left, as on
+   gasparian.co. Exactly the viewport: never scrolls. The only screen with
+   a moving background. */
 .home {
   position: fixed; inset: 0; z-index: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100vh; height: 100dvh; overflow: hidden; background: var(--surface); color: var(--text);
+  height: 100vh; height: 100dvh; overflow: hidden; color: #fff;
   padding-block: calc(var(--sat) + var(--margin)) calc(var(--sab) + var(--margin));
+  /* without WebGL: one still frame of the same rings */
+  background: radial-gradient(circle farthest-corner at 53.5% 176.5%, var(--gray6-l) 33%, var(--blue-l) 55%, var(--orange-l) 78%, var(--gray6-l) 100%);
 }
-.home-top { align-items: baseline; row-gap: var(--space-1); }
+.home .page { max-width: none; }
+.home-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.home > :not(.home-bg) { position: relative; z-index: 1; }
+/* white type stays legible on the pale band */
+.home-top, .home-status, .credit { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.18); }
+.home-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); }
 .home-title, .home-clock { margin: 0; font: inherit; font-size: 20px; line-height: 24px; white-space: nowrap; }
-.home-title { grid-column: 1 / span 2; }
-.home-clock { grid-column: 3 / -1; justify-self: end; font-variant-numeric: tabular-nums; }
+.home-clock { font-variant-numeric: tabular-nums; }
+.home .soft { color: rgba(255, 255, 255, 0.72); }
 .home-status { grid-row: 2; align-self: end; margin: 0 0 var(--space-6); font-size: var(--size-footnote); line-height: var(--leading-footnote); }
 .home-status:empty { display: none; }
-.home-nav { grid-row: 3; row-gap: var(--space-3); }
-.home-nav .btn { grid-column: span 2; }
-@media (min-width: 600px) {
-  .home-title { grid-column: 1 / span 4; }
-  .home-clock { grid-column: 5 / -1; }
+.home-foot { grid-row: 3; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); }
+.home-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.credit { margin: 0; font-size: var(--size-footnote); line-height: var(--leading-footnote); color: rgba(255, 255, 255, 0.8); white-space: nowrap; }
+.credit a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0); text-underline-offset: 3px; transition: text-decoration-color 0.25s var(--ease), opacity 0.25s var(--ease); }
+.credit a:hover { text-decoration-color: rgba(255, 255, 255, 0.9); }
+.credit a:active { opacity: 0.7; }
+@media (max-width: 599px) {
+  .home-title, .home-clock { font-size: 18px; }
+  .home-foot { flex-direction: column; align-items: stretch; gap: var(--space-4); }
+  .home-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .credit { align-self: flex-start; }
 }
-@media (min-width: 1024px) {
-  .home-title { grid-column: 1 / span 6; }
-  .home-clock { grid-column: 7 / -1; }
-  .home-nav .btn:first-child { grid-column: 3 / span 2; }
+
+/* the clear Liquid Glass of the home (Apple's "Button - Liquid Glass - Text",
+   untinted): its fill and rims exactly as specified; the BG layer of glass.js
+   adds the refraction of the waves behind */
+.btn.clear { color: #1A1A1A; }
+/* In Figma these fill layers blend with what is behind the button. In the
+   browser they cannot: any mix-blend-mode inside the button isolates it, and
+   then the BG layer's backdrop-filter sees nothing behind it. So the stack
+   is solved once, per channel, over a backdrop B (0–255):
+     black 25 %           → 0.75 B
+     white 25 %           → 0.5625 B + 63.75
+     gray 68 at 60 %, plus-lighter → + 40.8
+     #F8F8F8 at 20 %, luminosity  → lifts the luminance a little more
+   ≈ 0.56 B + 107: the backdrop at 95 % brightness under white at 42 %. */
+.btn.clear > .lg__bg { -webkit-backdrop-filter: blur(1.5px) brightness(0.95) saturate(1.15); backdrop-filter: blur(1.5px) brightness(0.95) saturate(1.15); }
+.btn.clear.lg--refract > .lg__bg { backdrop-filter: var(--lg-refract) blur(0.6px) brightness(0.95) saturate(1.15); }
+.btn.clear > .lg__fill {
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 1.25px 0 0 -0.75px #D0D0D0, -1.25px 0 0 -0.75px #D0D0D0, 0 0 0 0.5px #E8E8E8, 0 8px 15px rgba(0, 0, 0, 0.02);
 }
+.btn.clear > .lg__glass { opacity: 0.55; }
+.btn.clear:hover > .lg__glass { opacity: 1; }
+.btn.clear:hover > .lg__fill { filter: brightness(1.04); }
+@media (prefers-reduced-transparency: reduce) { .btn.clear > .lg__fill { background: var(--gray6-l); } }
 
 /* ── sheets: collection, gallery, viewer, develop ──────────────────────── */
 .sheet {
@@ -273,8 +307,8 @@ svg.fill { fill: currentColor; stroke: none; }
 .cam {
   position: fixed; inset: 0; background: var(--surface-camera); color: var(--text); display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: calc(var(--sat) + 72px) minmax(0, 1fr) auto auto auto auto;
-  grid-template-areas: "top" "vf" "zoom" "models" "shutter" "bottom";
+  grid-template-rows: calc(var(--sat) + 72px) minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "top" "vf" "zoom" "shutter" "bottom";
 }
 .vf { grid-area: vf; position: relative; overflow: hidden; touch-action: none; }
 .vf video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -305,15 +339,21 @@ svg.fill { fill: currentColor; stroke: none; }
 @keyframes blink { 50% { opacity: 0.2; } }
 .vf-msg { position: absolute; left: var(--margin); right: var(--margin); top: 40%; text-align: center; color: var(--text-2); }
 
-.top { grid-area: top; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); padding: 0 calc(var(--margin) + var(--sar)) var(--space-2) calc(var(--margin) + var(--sal)); z-index: 3; min-width: 0; }
+.top { grid-area: top; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: var(--space-2); padding: 0 calc(var(--margin) + var(--sar)) var(--space-2) calc(var(--margin) + var(--sal)); z-index: 3; min-width: 0; }
 .top-left { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.top > .pill.row { justify-self: end; }
+/* the CAMERAS menu: the one control that names the camera */
+.cam-menu { gap: 6px; padding: 0 var(--space-3) 0 var(--space-5); max-width: min(46vw, 320px); }
+.cam-menu-label { display: grid; justify-items: start; min-width: 0; text-align: left; }
+.cam-menu-kicker { font-size: 11px; line-height: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
+.cam-menu-name { max-width: 100%; font-size: 15px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-menu .chev { width: 18px; height: 18px; flex: none; stroke-width: 2; color: var(--text-2); transition: transform 0.25s var(--ease); }
+.cam-menu[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.cam-menu:active { transform: scale(0.97); }
 .pill { position: relative; display: flex; align-items: center; justify-content: center; min-height: var(--button-height); border-radius: var(--button-radius); padding: 0 var(--space-1); color: var(--text); }
 .back-btn { width: var(--button-height); padding: 0; flex: none; }
 .back-btn svg { width: 22px; height: 22px; stroke-width: 2; }
-.back-btn:active, .fmt:active, .flip:active, .thumb:active { transform: scale(0.96); }
-.fmt { justify-content: safe center; padding: 0 var(--space-4); font-size: var(--size-button); line-height: var(--leading-button); white-space: nowrap; min-width: 0; overflow: hidden; }
-.fmt-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.fmt sub { font-size: var(--size-caption); color: var(--text-2); vertical-align: baseline; margin-left: 4px; }
+.back-btn:active, .flip:active, .thumb:active { transform: scale(0.96); }
 .pill.row { gap: 2px; }
 .ico { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--text); transition: background 0.2s; }
 .ico:active { background: rgba(255, 255, 255, 0.14); }
@@ -333,13 +373,6 @@ svg.fill { fill: currentColor; stroke: none; }
 .zoom button[aria-pressed="true"] { background: rgba(28, 28, 30, 0.9); color: var(--accent); }
 .zoom-note { font: 11px var(--mono); color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; margin-left: 4px; }
 
-.models { grid-area: models; display: flex; gap: 6px; overflow-x: auto; padding: 4px calc(var(--margin) + var(--sar)) 10px calc(var(--margin) + var(--sal)); scrollbar-width: none; scroll-snap-type: x proximity; }
-.models::-webkit-scrollbar { display: none; }
-.models-title { display: none; }
-.models button { flex: none; scroll-snap-align: center; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 40px; background: rgba(255, 255, 255, 0.1); color: var(--text-2); font-size: 15px; transition: background 0.2s, color 0.2s; }
-.models button .n, .models button .dec { display: none; }
-.models button[aria-checked="true"] { background: var(--accent-wash); color: var(--accent); }
-
 .shutter { grid-area: shutter; justify-self: center; width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; border: 3.5px solid #fff; margin: 6px 0 10px; transition: transform 0.15s var(--ease); }
 .shutter span { width: 70px; height: 70px; border-radius: 50%; background: #fff; transition: all 0.25s var(--ease); }
 .shutter:active { transform: scale(0.94); }
@@ -358,26 +391,15 @@ body.recording .shutter span { width: 32px; height: 32px; border-radius: 8px; }
 .flip svg { width: 28px; height: 28px; }
 .flip.spin { transform: rotate(180deg); }
 .flip:disabled { opacity: 0.35; }
-body.recording .modes, body.recording .flip, body.recording .models { opacity: 0.3; pointer-events: none; }
+body.recording .modes, body.recording .flip, body.recording .cam-menu { opacity: 0.3; pointer-events: none; }
 
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .cam {
-    grid-template-columns: 280px minmax(0, 1fr) 168px;
+    grid-template-columns: 168px minmax(0, 1fr) 168px;
     grid-template-rows: 88px minmax(0, 1fr) 24px;
-    grid-template-areas: "models top rail" "models vf rail" "models . rail";
+    grid-template-areas: ". top rail" ". vf rail" ". . rail";
   }
   .top { padding: 0 8px 10px; }
-  .models { flex-direction: column; overflow: auto; padding: var(--space-6) var(--space-3) var(--space-6) var(--margin); gap: 2px; scroll-snap-type: none; }
-  .models-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 var(--space-1) var(--space-3); font-size: var(--size-body); color: var(--text); }
-  .models-title button { all: unset; cursor: pointer; color: var(--accent); font-size: 15px; white-space: nowrap; }
-  .models-title button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .models button { display: grid; grid-template-columns: 28px 1fr; align-items: baseline; padding: 10px 12px; min-height: 0; border-radius: 12px; background: transparent; text-align: left; }
-  .models button .n { display: block; font: 11px var(--mono); color: var(--text-2); }
-  .models button .name { font-size: var(--size-body); color: var(--text); }
-  .models button .dec { display: block; grid-column: 2; font-size: var(--size-footnote); color: var(--text-2); }
-  .models button:hover { background: rgba(255, 255, 255, 0.08); }
-  .models button[aria-checked="true"] { background: var(--accent-wash); }
-  .models button[aria-checked="true"] .name { color: var(--accent); }
   .controls { grid-area: rail; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px 0; }
   .zoom { flex-direction: column; padding: 0; }
   .zoom-note { margin: 4px 0 0; }
@@ -386,17 +408,16 @@ body.recording .modes, body.recording .flip, body.recording .models { opacity: 0
   .modes { flex-direction: column; }
   .modes button { min-width: 104px; }
   .flip { justify-self: auto; }
-  .expo { top: 96px; left: calc(280px + (100vw - 280px - 168px) / 2); }
-  .toast { left: calc(280px + (100vw - 280px - 168px) / 2); top: 132px; }
-  .panel { left: 296px; right: 184px; bottom: 32px; }
+  .expo { top: 96px; }
+  .toast { top: 132px; }
+  .panel { bottom: 32px; }
 }
 @media (max-width: 420px) {
   .top { gap: 6px; }
   .top-left { gap: 6px; }
   .back-btn { width: 46px; }
   .pill { min-height: 46px; }
-  .fmt { padding: 0 12px; font-size: 15px; }
-  .ico { width: 40px; height: 40px; }
+    .ico { width: 40px; height: 40px; }
 }
 @media (max-width: 360px) {
   .modes button { min-width: 80px; }
@@ -430,6 +451,22 @@ body.recording .modes, body.recording .flip, body.recording .models { opacity: 0
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-on); }
 .seg.col { flex-direction: column; }
 .seg.col button { justify-content: flex-start; text-align: left; padding-block: 10px; }
+/* the CAMERAS panel */
+.cams { padding: var(--space-4) var(--space-2) var(--space-3); max-width: 520px; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.cams-head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-2) var(--space-3) var(--space-3); }
+.cams-head h2 { margin: 0; font-size: 13px; line-height: 18px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: var(--weight-emphasis); color: var(--text-2); }
+.cams-list { display: flex; flex-direction: column; overflow-y: auto; min-height: 0; }
+.cam-row { flex: none; display: grid; grid-template-columns: 28px minmax(0, 1fr) 24px; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-3); border-radius: 14px; text-align: left; color: var(--text); transition: background 0.2s; }
+.cam-row + .cam-row { box-shadow: 0 -0.5px 0 var(--separator); }
+.cam-row:hover { background: var(--surface-2); }
+.cam-row .n { font: 12px var(--mono); letter-spacing: 0; color: var(--text-2); }
+.cam-row-main { display: grid; min-width: 0; }
+.cam-row .name { font-size: var(--size-body); line-height: var(--leading-body); }
+.cam-row .meta { font-size: var(--size-footnote); line-height: var(--leading-footnote); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-row[aria-checked="true"] { background: var(--accent-wash); box-shadow: none; }
+.cam-row[aria-checked="true"] + .cam-row { box-shadow: none; }
+.cam-row[aria-checked="true"] .name, .cam-row .check { color: var(--accent); }
+.cam-row .check svg { width: 22px; height: 22px; stroke-width: 2.2; }
 .p-note { margin: 0; font-size: var(--size-footnote); line-height: var(--leading-footnote); color: var(--text-2); }
 .slider { display: flex; align-items: center; gap: 12px; }
 .slider input { flex: 1; accent-color: var(--accent); }

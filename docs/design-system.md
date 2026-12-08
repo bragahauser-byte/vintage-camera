@@ -4,10 +4,43 @@ Decisão de 08/12/2026. A fonte única de verdade é `site/tokens.css`: nenhum o
 
 ## Aparência
 
-- **Toda tela é clara** (fundo `#FFFFFF`, texto `#1C1C1E`): Home, Coleção, Revelar, Galeria, Foto e o painel de ajustes.
-- **A única tela escura é a captura** (`.theme-capture`, fundo `#000000`), porque é o visor em tempo real.
+- **Home:** ondas de cor animadas (seção "Home" abaixo), texto branco. É a única tela com fundo em movimento.
+- **Claras** (fundo `#FFFFFF`, texto `#1C1C1E`): Coleção, Revelar, Galeria, Foto, o painel Câmeras e o painel de ajustes.
+- **A captura é escura** (`.theme-capture`, fundo `#000000`), porque é o visor em tempo real.
 - A barra do navegador acompanha: `theme-color` é `#000000` só em `#camera`, `#FFFFFF` no resto.
-- A Home não tem gradiente nem fundo animado.
+
+## Home (referência: gasparian.co)
+
+Comportamento medido em gasparian.co no dia 08/12/2026, lendo o estilo calculado do fundo:
+
+- é um `repeating-radial-gradient` de três cores;
+- o centro fica fixo em 53,5% da largura e 176,5% da altura, bem abaixo da tela;
+- há uma cor a cada terço do raio, com o raio até o canto mais distante;
+- as paradas avançam cerca de 6,4% do raio por segundo, ou seja, uma cor leva cerca de 5,2 s para ocupar o lugar da seguinte;
+- não reage ao ponteiro;
+- o nome fica no alto à esquerda e o relógio no alto à direita, os dois em branco; as pílulas ficam embaixo à esquerda.
+
+Nossa versão é um shader WebGL próprio (`site/home.js`) com o mesmo centro, o mesmo espaçamento e a mesma velocidade. As cores são as System Colors da Apple (padrão claro), lidas dos tokens. Elas vêm em pares de uma cor fria e uma quente, com o systemGray6 como faixa clara entre os pares, como a faixa clara da referência:
+
+Blue/Orange → Cyan/Pink → Indigo/Yellow → Teal/Red → Purple/Green → Mint/Brown
+
+São 18 paradas: a paleta inteira passa em cerca de 94 s e continua sem reiniciar. A fase fica guardada na sessão. Com "reduzir movimento", aparece um quadro parado. Sem WebGL, fica um gradiente CSS com as mesmas cores.
+
+Botões da Home:
+
+- **Câmera:** Liquid Glass azul (`.btn.primary`).
+- **Revelar, Galeria e Coleção:** Liquid Glass sem tonalização (`.btn.clear`), pela especificação "Button - Liquid Glass - Text".
+  - Na Figma, as camadas do preenchimento se misturam com o que está atrás. No navegador isso não funciona: qualquer `mix-blend-mode` dentro do botão o isola, e o `backdrop-filter` deixa de ver as ondas.
+  - Por isso resolvi a pilha por conta, por canal, sobre um fundo B. O resultado é ≈ 0,56·B + 107: o fundo a 95% de brilho sob um branco a 42%. A cor das ondas atravessa o botão, como no material.
+  - O texto é `#1A1A1A`, com peso 400 (não 510).
+
+Crédito: "Created by Gabriel Braga" no canto inferior direito (no celular, embaixo dos botões), com link para bragahouser.com.br.
+
+## Captura
+
+- **Barra de cima:** voltar · menu **Câmeras** (mostra discretamente a câmera escolhida) · flash e ajustes.
+- **Seleção de câmera:** a lista não fica mais sobre o visor. O menu abre um painel claro com número, nome, ano, formato e filme de cada câmera, e um ✓ na escolhida. Escolher fecha o painel.
+- **Ajustes:** luz da cena, timer, grade, exposição, filme, lente e quadro ficam no painel ⋯.
 
 ## Cores
 
