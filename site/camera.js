@@ -56,7 +56,7 @@ let reqId = 0
 const waiting = new Map()
 function engine(msg, transfer = []) {
   worker ??= (() => {
-    const w = new Worker("../worker.js")
+    const w = new Worker("worker.js")
     w.onmessage = ({ data }) => { waiting.get(data.id)?.(data); waiting.delete(data.id) }
     w.onerror = (e) => { for (const r of waiting.values()) r({ ok: false, error: e.message || "o motor não carregou" }); waiting.clear(); worker = null }
     return w
@@ -94,7 +94,7 @@ const S = {
 const savePrefs = () => localStorage.setItem(PREFS, JSON.stringify({ cam: S.cam, lastStill: S.lastStill, scene: S.scene, timer: S.timer, grid: S.grid, audio: S.audio, facing: S.facing }))
 const camById = (id) => S.cameras.find((c) => c.id === id)
 async function profile(id) {
-  S.profiles[id] ??= await fetch(`../profiles/${id}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json() })
+  S.profiles[id] ??= await fetch(`profiles/${id}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json() })
   return S.profiles[id]
 }
 const evArg = (ev) => (ev == null ? NaN : ev)
@@ -111,6 +111,7 @@ function toast(msg, ms = 3200) {
 }
 
 // ── gate: support and permission ─────────────────────────────────────────────
+const decadeOf = (c) => (c.video ? "vídeo" : c.decade.replace("late ", "fim dos ").replace("early ", "início dos ").replace("s", ""))
 function gateStatus(msg) { $("#gateStatus").textContent = msg }
 function support() {
   if (!window.isSecureContext) return "Esta página precisa ser aberta por HTTPS para usar a câmera."
@@ -287,7 +288,7 @@ function renderModels() {
       el("button", { role: "radio", "aria-checked": String(c.id === S.cam), "data-id": c.id, on: { click: () => selectCamera(c.id) } },
         el("span", { class: "n" }, String(i + 1).padStart(2, "0")),
         el("span", { class: "name" }, isTouch || innerWidth < 900 ? shortOf(c.id) : nameOf(c.id)),
-        el("span", { class: "dec" }, c.video ? "vídeo" : c.decade.replace("late ", "fim dos ").replace("early ", "início dos ").replace("s", "")),
+        el("span", { class: "dec" }, decadeOf(c)),
       )),
   )
   $("#models").setAttribute("role", "radiogroup")
@@ -765,12 +766,12 @@ async function openViewer(id, { develop: dev = false } = {}) {
   const file = new File([it.blob], name, { type: it.blob.type })
   const canShare = navigator.canShare?.({ files: [file] })
   $("#vActions").replaceChildren(
-    el("a", { class: "btn primary", href: url(it.blob), download: name }, "Baixar"),
-    canShare ? el("button", { class: "btn", on: { click: () => navigator.share({ files: [file], title: it.cameraName }).catch(() => {}) } }, "Compartilhar") : null,
-    it.kind === "video" ? el("button", { class: "btn", on: { click: () => extractFrame(media, it) } }, "Extrair quadro") : null,
-    it.original ? el("button", { class: "btn", on: { click: () => openEditor(it.original, { from: it }) } }, "Revelar com outra câmera") : null,
-    it.camera === "polaroid-sx70" && it.kind === "photo" ? el("button", { class: "btn ghost", on: { click: () => develop(media) } }, "Ver revelar de novo") : null,
-    el("button", { class: "btn ghost danger-text", on: { click: () => confirmDelete(it) } }, "Apagar"),
+    el("a", { class: "btn glass primary", href: url(it.blob), download: name }, "Baixar"),
+    canShare ? el("button", { class: "btn glass", on: { click: () => navigator.share({ files: [file], title: it.cameraName }).catch(() => {}) } }, "Compartilhar") : null,
+    it.kind === "video" ? el("button", { class: "btn glass", on: { click: () => extractFrame(media, it) } }, "Extrair quadro") : null,
+    it.original ? el("button", { class: "btn glass", on: { click: () => openEditor(it.original, { from: it }) } }, "Revelar com outra câmera") : null,
+    it.camera === "polaroid-sx70" && it.kind === "photo" ? el("button", { class: "btn glass", on: { click: () => develop(media) } }, "Ver revelar de novo") : null,
+    el("button", { class: "btn glass danger-text", on: { click: () => confirmDelete(it) } }, "Apagar"),
   )
   $("#viewer").hidden = false
 }
@@ -830,8 +831,9 @@ async function loadEditorFile(file) {
   const c = new OffscreenCanvas(Math.round(bmp.width * k), Math.round(bmp.height * k))
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height)
   bmp.close()
-  E.bitmap?.close?.()
-  E.bitmap = c.transferToImageBitmap()
+  // keep a canvas, not an ImageBitmap: WebGL ignores UNPACK_FLIP_Y_WEBGL for
+  // ImageBitmaps, so the preview of an imported photo came out upside down
+  E.bitmap = c
   E.bytes = new Uint8Array(await (await (() => { const cc = new OffscreenCanvas(E.bitmap.width, E.bitmap.height); cc.getContext("2d").drawImage(E.bitmap, 0, 0); return cc.convertToBlob({ type: "image/jpeg", quality: 0.95 }) })()).arrayBuffer())
   E.original = new Blob([E.bytes], { type: "image/jpeg" })
   const evSel = $("#eEv")
@@ -865,7 +867,7 @@ async function editorPreview() {
 }
 function renderEditorModels() {
   $("#eModels").replaceChildren(...S.cameras.filter((c) => !c.video).map((c) =>
-    el("button", { role: "radio", "aria-checked": String(c.id === E.cam), title: nameOf(c.id), on: { click: async () => { E.cam = c.id; renderEditorModels(); showEditorPreview(); await editorPreview() } } }, shortOf(c.id))))
+    el("button", { role: "radio", "aria-checked": String(c.id === E.cam), on: { click: async () => { E.cam = c.id; renderEditorModels(); showEditorPreview(); await editorPreview() } } }, el("span", { class: "name" }, nameOf(c.id)), el("span", { class: "dec" }, decadeOf(c)))))
 }
 function showEditorPreview() {
   $("#eView").hidden = false
@@ -917,14 +919,13 @@ window.addEventListener("popstate", () => {
 $("#openCam").onclick = startCamera
 $("#flip").innerHTML = I.flip
 try {
-  S.cameras = await fetch("../cameras.json").then((r) => r.json())
+  S.cameras = await fetch("cameras.json").then((r) => r.json())
 } catch {
   gateStatus("Não foi possível carregar a lista de câmeras. Verifique a conexão e recarregue.")
 }
 if (!look) gateStatus("Este navegador não tem WebGL2: o visor não consegue mostrar o perfil de cada câmera ao vivo. Fotografar e revelar continuam funcionando, sem a prévia filtrada.")
 if (!camById(S.cam)) S.cam = "contax-t2"
 renderModels()
-$("#gateStrip").replaceChildren(...S.cameras.map((c) => el("figure", {}, el("img", { src: `../samples/02-sombra-jardim/${c.id}-t.jpg`, alt: "", loading: "lazy" }), el("figcaption", {}, shortOf(c.id)))))
 await selectCamera(S.cam, { quiet: true })
 const last = await store.latest().catch(() => null)
 setThumb(last?.thumb ?? null)

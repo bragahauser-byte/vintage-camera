@@ -14,7 +14,9 @@ const research = join(root, "docs/camera-research")
 
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
-cpSync(join(root, "site"), out, { recursive: true })
+// the sample renders stay in the repository (README credits) but are not
+// published: the site is only the camera
+cpSync(join(root, "site"), out, { recursive: true, filter: (src) => !/[\\/]samples([\\/]|$)/.test(src) })
 mkdirSync(join(out, "profiles"), { recursive: true })
 
 const order = [

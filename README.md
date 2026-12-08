@@ -4,7 +4,7 @@ App de câmera para celular (Flutter) que fotografa e filma como dez câmeras hi
 
 A ideia não é aplicar filtros com o nome de uma câmera. Cada câmera tem um perfil com as especificações que ela tinha de fato: formato, lente, obturador, abertura, filme ou sensor, flash. O motor decide a imagem a partir disso. Uma câmera de exposição fixa erra a luz como a original errava, e uma digital sobe o ISO e ganha ruído como a original ganhava.
 
-**No navegador:** https://bragahauser-byte.github.io/vintage-camera/ · **câmera:** https://bragahauser-byte.github.io/vintage-camera/camera/
+**No navegador:** https://bragahauser-byte.github.io/vintage-camera/ (o site é a própria câmera; o endereço antigo `/camera/` redireciona para ele)
 
 A versão web já é uma câmera de verdade:
 - abre a câmera do celular ou do computador (com permissão);
@@ -14,7 +14,7 @@ A versão web já é uma câmera de verdade:
 - importa fotos para revelar com qualquer câmera;
 - guarda tudo numa galeria local do navegador.
 
-A página editorial apresenta as dez câmeras, as fichas técnicas e uma galeria comparativa. O app Flutter para celular continua em desenvolvimento.
+O site é só a câmera: a entrada com Abrir a câmera, Revelar uma foto existente e Galeria, em modo escuro. O app Flutter para celular continua em desenvolvimento.
 
 ## Estado atual
 
@@ -24,7 +24,7 @@ A página editorial apresenta as dez câmeras, as fichas técnicas e uma galeria
 | Perfis de parâmetros (JSON gerado de uma fonte única) | feitos |
 | Motor de processamento de imagem (Dart puro, roda em isolate) | implementado e testado |
 | Folha de contato das dez câmeras em sete cenas de teste | gerada e inspecionada |
-| **Câmera web**: visor com preview ao vivo das dez câmeras, captura, Video8, importação, galeria | **publicada** (`site/camera/`) |
+| **Câmera web**: visor com preview ao vivo das dez câmeras, captura, Video8, importação, galeria | **publicada** (`site/`) |
 | Site editorial (GitHub Pages): coleção, fichas, galeria comparativa | publicado |
 | App Flutter: interface (visor, grade, foco, zoom, painéis, seleção de câmera) | **não implementada**: `lib/main.dart` ainda é o app inicial do Flutter |
 | App Flutter: captura, preview por shader, importação, galeria, Video8 | **não implementados** (a versão web já faz isso no navegador) |
@@ -143,8 +143,7 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
 ## Versão Web
 
 - **Código:**
-  - `site/`: a página editorial (`index.html`, `style.css`, `app.js`);
-  - `site/camera/`: a câmera.
+  - `site/`: a câmera (`index.html`, `camera.css`); `site/camera/` só redireciona o endereço antigo.
     - `look.js`: o preview ao vivo, com a pipeline do motor portada para WebGL2 em duas passadas.
     - `camera.js`: getUserMedia, os controles, a captura, o Video8 com MediaRecorder, a galeria e o editor.
     - `store.js`: a galeria, em IndexedDB.
@@ -155,11 +154,10 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
 - **Build:** `node tool/site/build.mjs` monta `dist/site` com:
   - os perfis;
   - um `cameras.json`, gerado a partir das tabelas de especificação das fichas de pesquisa, de modo que a página não afirma nada que a pesquisa não sustente;
-  - as amostras.
 - **Motor no navegador:** `dart compile js -O2 -o dist/site/engine.js tool/web_engine/main.dart` (cerca de 590 KB). `site/worker.js` roda o motor fora da linha principal: `vcRender` revela, `vcScene` lê a luz do EXIF e `vcExpose` dá a exposição para o preview.
 - **Tipografia:** PP Pangram Sans (Pangram Pangram Foundry), em `site/fonts/`, usada num projeto pessoal sem fins lucrativos.
 - **Publicação:** o workflow `.github/workflows/deploy-pages.yml` publica no GitHub Pages a cada mudança relevante na `main`. Só o artefato de `dist/site` é publicado.
-- **Fotos das cenas 01 a 06:** Carol M. Highsmith, Biblioteca do Congresso dos EUA, em **domínio público**, via Wikimedia Commons (LCCN 2013630348, 2011633904, 2011634607, 2011631571). Estão em `site/samples/` só para a prévia e **não** fazem parte do app.
+- **Fotos das cenas 01 a 06:** Carol M. Highsmith, Biblioteca do Congresso dos EUA, em **domínio público**, via Wikimedia Commons (LCCN 2013630348, 2011633904, 2011634607, 2011631571). Estão em `site/samples/`, fora do que é publicado, e **não** fazem parte do app.
 - **Cena 07:** a carta é desenhada pelo script de amostras.
 
 ## Licença
