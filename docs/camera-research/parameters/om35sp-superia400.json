@@ -1,0 +1,653 @@
+{
+ "id": "om35sp-superia400",
+ "name": "35 SP — Superia X-TRA 400",
+ "decade": "1970s",
+ "technology": "Telêmetro 35 mm, lente fixa, programa EE",
+ "version": 2,
+ "accessed": "2026-12-08",
+ "format": {
+  "aspect": 1.5,
+  "frameMm": [
+   36,
+   24
+  ],
+  "filmFormat": "135",
+  "frameName": "24×36 mm",
+  "basis": "fact",
+  "note": "135, 24×36 mm"
+ },
+ "optics": {
+  "focalMm": 42,
+  "fNumber": 1.7,
+  "minFocusM": 0.85,
+  "lens": "zuiko-42-17",
+  "lensName": "Olympus G.Zuiko 42mm f/1.7 (fixa)",
+  "model": {
+   "distortionPct": 0.6,
+   "vignetteEv": 1.5,
+   "clearStops": 2,
+   "caPx": 0.8,
+   "edgeSoft": 0.45
+  },
+  "maxAperture": 1.7,
+  "basis": "fact",
+  "note": "o manual dá construção, aberturas e foco; nenhuma medição óptica foi encontrada numa fonte lida. Os valores ópticos são tuned e estão em known-limitations.md"
+ },
+ "exposure": {
+  "mode": "auto",
+  "shutterRangeS": [
+   0.004,
+   0.066667
+  ],
+  "apertureRange": [
+   1.7,
+   22
+  ],
+  "program": {
+   "start": [
+    1.7,
+    0.066667
+   ],
+   "end": [
+    22,
+    0.004
+   ]
+  },
+  "filmIso": 400,
+  "latitude": {
+   "over": 4,
+   "under": 2.5
+  },
+  "basis": "fact",
+  "note": "Auto: EV 5,5–17 (ASA 100), 1/15–1/250 s, f/1.7–f/22 acoplados; fora dessa faixa a foto sai sub ou superexposta (o app não simula o modo manual nem a trava do obturador)"
+ },
+ "flash": {
+  "type": "hotshoe-external",
+  "basis": "fact",
+  "note": "sapata com contato, flashmatic GN 10–80 m"
+ },
+ "render": {
+  "monochrome": false,
+  "tone": {
+   "contrast": 0.936,
+   "toe": 0.12,
+   "shoulder": 0.45,
+   "blackLift": 0.02,
+   "basis": "approximation",
+   "note": "só a prévia ao vivo; a foto usa as curvas da emulsão"
+  },
+  "color": {
+   "saturation": 1.07,
+   "tempShift": -0.01,
+   "tint": 0,
+   "basis": "approximation",
+   "note": "só a prévia ao vivo"
+  },
+  "lens": {
+   "vignette": 0.117,
+   "vignetteSoftness": 0.85,
+   "distortion": 0.006,
+   "chromaticAberration": 0.178,
+   "edgeBlur": 0.18,
+   "centerSharpRadius": 0.45,
+   "basis": "derived",
+   "note": "de Olympus G.Zuiko 42mm f/1.7 (fixa) a f/3.4"
+  },
+  "grain": {
+   "type": "film",
+   "amount": 0,
+   "size": 1,
+   "basis": "derived",
+   "note": "o grão vem da emulsão (film.rms48)"
+  },
+  "sharpen": {
+   "amount": 0.35,
+   "radius": 0.8
+  },
+  "detail": {
+   "maxLongEdge": 3600,
+   "basis": "tuned"
+  }
+ },
+ "film": {
+  "emulsion": "superia400",
+  "name": "Fujifilm Superia X-TRA 400",
+  "iso": 400,
+  "process": "C-41 (CN-16)",
+  "curves": {
+   "b": [
+    [
+     -1.94,
+     0.727
+    ],
+    [
+     -1.84,
+     0.729
+    ],
+    [
+     -1.74,
+     0.731
+    ],
+    [
+     -1.64,
+     0.736
+    ],
+    [
+     -1.54,
+     0.744
+    ],
+    [
+     -1.44,
+     0.752
+    ],
+    [
+     -1.34,
+     0.765
+    ],
+    [
+     -1.24,
+     0.777
+    ],
+    [
+     -1.14,
+     0.8
+    ],
+    [
+     -1.04,
+     0.839
+    ],
+    [
+     -0.94,
+     0.877
+    ],
+    [
+     -0.84,
+     0.934
+    ],
+    [
+     -0.74,
+     0.993
+    ],
+    [
+     -0.64,
+     1.057
+    ],
+    [
+     -0.54,
+     1.126
+    ],
+    [
+     -0.44,
+     1.196
+    ],
+    [
+     -0.34,
+     1.268
+    ],
+    [
+     -0.24,
+     1.34
+    ],
+    [
+     -0.14,
+     1.411
+    ],
+    [
+     -0.04,
+     1.482
+    ],
+    [
+     0.06,
+     1.553
+    ],
+    [
+     0.16,
+     1.624
+    ],
+    [
+     0.26,
+     1.694
+    ],
+    [
+     0.36,
+     1.765
+    ],
+    [
+     0.46,
+     1.836
+    ],
+    [
+     0.56,
+     1.906
+    ],
+    [
+     0.66,
+     1.976
+    ],
+    [
+     0.76,
+     2.046
+    ],
+    [
+     0.86,
+     2.116
+    ],
+    [
+     0.96,
+     2.186
+    ],
+    [
+     1.06,
+     2.258
+    ],
+    [
+     1.16,
+     2.33
+    ],
+    [
+     1.26,
+     2.399
+    ],
+    [
+     1.36,
+     2.464
+    ],
+    [
+     1.46,
+     2.529
+    ],
+    [
+     1.56,
+     2.601
+    ],
+    [
+     1.66,
+     2.673
+    ],
+    [
+     1.76,
+     2.746
+    ],
+    [
+     1.86,
+     2.806
+    ]
+   ],
+   "g": [
+    [
+     -1.94,
+     0.456
+    ],
+    [
+     -1.84,
+     0.458
+    ],
+    [
+     -1.74,
+     0.461
+    ],
+    [
+     -1.64,
+     0.467
+    ],
+    [
+     -1.54,
+     0.477
+    ],
+    [
+     -1.44,
+     0.487
+    ],
+    [
+     -1.34,
+     0.503
+    ],
+    [
+     -1.24,
+     0.521
+    ],
+    [
+     -1.14,
+     0.548
+    ],
+    [
+     -1.04,
+     0.59
+    ],
+    [
+     -0.94,
+     0.633
+    ],
+    [
+     -0.84,
+     0.69
+    ],
+    [
+     -0.74,
+     0.749
+    ],
+    [
+     -0.64,
+     0.809
+    ],
+    [
+     -0.54,
+     0.871
+    ],
+    [
+     -0.44,
+     0.932
+    ],
+    [
+     -0.34,
+     0.998
+    ],
+    [
+     -0.24,
+     1.066
+    ],
+    [
+     -0.14,
+     1.134
+    ],
+    [
+     -0.04,
+     1.2
+    ],
+    [
+     0.06,
+     1.267
+    ],
+    [
+     0.16,
+     1.333
+    ],
+    [
+     0.26,
+     1.4
+    ],
+    [
+     0.36,
+     1.466
+    ],
+    [
+     0.46,
+     1.533
+    ],
+    [
+     0.56,
+     1.599
+    ],
+    [
+     0.66,
+     1.665
+    ],
+    [
+     0.76,
+     1.733
+    ],
+    [
+     0.86,
+     1.803
+    ],
+    [
+     0.96,
+     1.873
+    ],
+    [
+     1.06,
+     1.943
+    ],
+    [
+     1.16,
+     2.013
+    ],
+    [
+     1.26,
+     2.081
+    ],
+    [
+     1.36,
+     2.146
+    ],
+    [
+     1.46,
+     2.211
+    ],
+    [
+     1.56,
+     2.281
+    ],
+    [
+     1.66,
+     2.351
+    ],
+    [
+     1.76,
+     2.423
+    ],
+    [
+     1.86,
+     2.483
+    ]
+   ],
+   "r": [
+    [
+     -1.94,
+     0.138
+    ],
+    [
+     -1.84,
+     0.142
+    ],
+    [
+     -1.74,
+     0.147
+    ],
+    [
+     -1.64,
+     0.157
+    ],
+    [
+     -1.54,
+     0.173
+    ],
+    [
+     -1.44,
+     0.189
+    ],
+    [
+     -1.34,
+     0.214
+    ],
+    [
+     -1.24,
+     0.24
+    ],
+    [
+     -1.14,
+     0.269
+    ],
+    [
+     -1.04,
+     0.303
+    ],
+    [
+     -0.94,
+     0.337
+    ],
+    [
+     -0.84,
+     0.378
+    ],
+    [
+     -0.74,
+     0.421
+    ],
+    [
+     -0.64,
+     0.469
+    ],
+    [
+     -0.54,
+     0.526
+    ],
+    [
+     -0.44,
+     0.583
+    ],
+    [
+     -0.34,
+     0.642
+    ],
+    [
+     -0.24,
+     0.701
+    ],
+    [
+     -0.14,
+     0.761
+    ],
+    [
+     -0.04,
+     0.823
+    ],
+    [
+     0.06,
+     0.884
+    ],
+    [
+     0.16,
+     0.946
+    ],
+    [
+     0.26,
+     1.007
+    ],
+    [
+     0.36,
+     1.069
+    ],
+    [
+     0.46,
+     1.13
+    ],
+    [
+     0.56,
+     1.192
+    ],
+    [
+     0.66,
+     1.253
+    ],
+    [
+     0.76,
+     1.316
+    ],
+    [
+     0.86,
+     1.379
+    ],
+    [
+     0.96,
+     1.443
+    ],
+    [
+     1.06,
+     1.503
+    ],
+    [
+     1.16,
+     1.562
+    ],
+    [
+     1.26,
+     1.623
+    ],
+    [
+     1.36,
+     1.684
+    ],
+    [
+     1.46,
+     1.745
+    ],
+    [
+     1.56,
+     1.808
+    ],
+    [
+     1.66,
+     1.872
+    ],
+    [
+     1.76,
+     1.938
+    ],
+    [
+     1.86,
+     1.995
+    ]
+   ]
+  },
+  "curvesFrom": "superia400",
+  "gamma": [
+   0.575,
+   0.647,
+   0.68
+  ],
+  "matrix": [
+   0.7377,
+   0.1884,
+   0.0739,
+   0.0446,
+   0.8731,
+   0.0823,
+   0.0397,
+   0.042,
+   0.9183
+  ],
+  "mtf50": [
+   47.9,
+   56.3,
+   61.9
+  ],
+  "mtfFrom": "superia400",
+  "rms48": 0.004,
+  "lab": {
+   "under": 2.5,
+   "over": 4
+  },
+  "interimage": 0.26,
+  "warmth": -0.005,
+  "halation": null,
+  "basis": {
+   "curves": "fact: digitalizadas da ficha técnica",
+   "matrix": "derived (aproximação de espectros em caixa)",
+   "mtf50": "derived da MTF publicada",
+   "rms48": "fact",
+   "lab": "approximation",
+   "interimage": "tuned",
+   "halation": null
+  },
+  "scan": {
+   "contrast": 1.12,
+   "lo": 0.018,
+   "hi": 0.975,
+   "saturation": 1,
+   "sharpen": 0.35,
+   "profile": "lab"
+  },
+  "frameMm": [
+   36,
+   24
+  ]
+ },
+ "catalog": {
+  "config": "om35sp-superia400",
+  "body": "olympus-35sp",
+  "lens": "zuiko-42-17",
+  "emulsion": "superia400",
+  "frame": "135"
+ }
+}

@@ -48,7 +48,7 @@ void main() {
   });
 
   test('every profile renders through the byte API', () {
-    for (final f in Directory('docs/camera-research/parameters').listSync().whereType<File>()) {
+    for (final f in Directory('docs/camera-research/parameters').listSync().whereType<File>().where((f) => !f.path.endsWith('catalog.json'))) {
       final out = renderBytes(jpeg, f.readAsStringSync(), ev100: 12, maxPixels: 200000);
       expect(out.jpeg.length, greaterThan(1000), reason: f.path);
     }

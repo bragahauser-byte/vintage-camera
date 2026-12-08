@@ -7,12 +7,19 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import 'exposure.dart';
+import 'film.dart';
 import 'pipeline.dart';
 import 'profile.dart';
 import 'scene_exif.dart';
 
 class EngineOutput {
-  EngineOutput(this.jpeg, this.exposure, this.width, this.height, this.scene, {this.shakePx = 0});
+  EngineOutput(this.jpeg, this.exposure, this.width, this.height, this.scene, {this.shakePx = 0, this.film, this.catalog});
+
+  /// colour negative path: what the lab and the emulsion did
+  final FilmTrace? film;
+
+  /// configuration used (body, lens, frame, emulsion), from the profile
+  final Map<String, dynamic>? catalog;
   final Uint8List jpeg;
   final ExposureResult exposure;
   final int width, height;
@@ -32,6 +39,8 @@ class EngineOutput {
     'flashFired': scene.flashFired,
     'shakePx': (shakePx * 10).round() / 10,
     ...exposure.toJson(),
+    if (film != null) 'film': film!.toJson(),
+    if (catalog != null) 'catalog': catalog,
   });
 }
 
@@ -61,7 +70,16 @@ EngineOutput renderBytes(
     p,
     RenderOptions(scene: scene, flash: fired, seed: seed, maxPixels: maxPixels),
   );
-  return EngineOutput(encodeResult(p, r.image), r.exposure, r.image.width, r.image.height, scene, shakePx: r.shakePx);
+  return EngineOutput(
+    encodeResult(p, r.image),
+    r.exposure,
+    r.image.width,
+    r.image.height,
+    scene,
+    shakePx: r.shakePx,
+    film: r.film,
+    catalog: p.raw['catalog'] as Map<String, dynamic>?,
+  );
 }
 
 /// How [profileJson]'s camera would expose a scene of [ev100] (null: unknown,

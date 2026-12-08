@@ -23,6 +23,10 @@ const order = [
   "brownie-hawkeye-flash", "instamatic-104", "polaroid-sx70", "lomo-lc-a", "sony-ccd-tr55",
   "kodak-funsaver", "contax-t2", "olympus-mju-ii", "canon-sd1000", "fujifilm-f30",
 ]
+// the catalogue: bodies, lenses, frames, films and the configurations 11–16
+const catalog = JSON.parse(readFileSync(join(research, "parameters", "catalog.json"), "utf8"))
+cpSync(join(research, "parameters", "catalog.json"), join(out, "catalog.json"))
+order.push(...catalog.configs.map((c) => c.id))
 const sheets = readdirSync(research).filter((f) => /^\d\d-.*\.md$/.test(f))
 
 const cameras = order.map((id) => {
@@ -39,9 +43,11 @@ const cameras = order.map((id) => {
     if (cells[4] === "—") continue // not confirmed in a source that could be read
     spec.push({ item: cells[0], value: cells[1], confidence: cells[4] })
   }
+  const cfg = catalog.configs.find((c) => c.id === id)
   return {
     id,
-    name: profile.name,
+    name: cfg ? cfg.name : profile.name,
+    ...(cfg ? { short: cfg.short, sub: cfg.short.split(" · ")[1] ?? "", config: true } : {}),
     decade: profile.decade,
     technology: profile.technology,
     aspect: profile.format.aspect,
@@ -58,4 +64,4 @@ const cameras = order.map((id) => {
 })
 writeFileSync(join(out, "cameras.json"), JSON.stringify(cameras, null, 1))
 writeFileSync(join(out, ".nojekyll"), "")
-console.log(`site → ${out} (${cameras.length} cameras)`)
+console.log(`site → ${out} (${cameras.length} câmeras e configurações)`)

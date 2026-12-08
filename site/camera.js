@@ -8,6 +8,8 @@
 // stay in this browser (store.js) until you download or share them.
 import { Look } from "./look.js"
 import * as store from "./store.js"
+import { startHome } from "./home.js"
+import { compose, choices, LEGACY_FILM_BODIES } from "./compose.js"
 
 const $ = (s, r = document) => r.querySelector(s)
 const el = (tag, attrs = {}, ...kids) => {
@@ -40,6 +42,9 @@ const I = {
   cam: '<svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="3"/><circle cx="12" cy="13" r="3.6"/><path d="M8.5 6.5 10 4h4l1.5 2.5"/></svg>',
   mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
   torch: '<svg viewBox="0 0 24 24"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z"/><path d="M12 13v2"/></svg>',
+  film: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 7h16M4 17h16M7.5 3v4M12 3v4M16.5 3v4M7.5 17v4M12 17v4M16.5 17v4"/></svg>',
+  lens: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v4M20.5 12h-4"/></svg>',
+  frame: '<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 6v12"/></svg>',
 }
 const SCENES = [
   { ev: null, label: "Auto", long: "Desconhecida: tratar como bem exposta", icon: "auto" },
@@ -90,14 +95,43 @@ const S = {
   busy: 0,
   recorder: null,
   panel: null,
+  catalog: null, // modular catalogue: bodies, lenses, frames, films (catalog.json)
+  over: prefs.over ?? {}, // per camera: the film, lens, frame or body the user chose
+  raw: {},
+  current: null, // profile of the camera on screen
 }
-const savePrefs = () => localStorage.setItem(PREFS, JSON.stringify({ cam: S.cam, lastStill: S.lastStill, scene: S.scene, timer: S.timer, grid: S.grid, audio: S.audio, facing: S.facing }))
+const savePrefs = () => localStorage.setItem(PREFS, JSON.stringify({ cam: S.cam, lastStill: S.lastStill, scene: S.scene, timer: S.timer, grid: S.grid, audio: S.audio, facing: S.facing, over: S.over }))
 const camById = (id) => S.cameras.find((c) => c.id === id)
+const isConfig = (id) => Boolean(S.catalog?.configs.some((c) => c.id === id))
+async function rawProfile(id) {
+  S.raw[id] ??= await fetch(`profiles/${id}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json() })
+  return S.raw[id]
+}
+/** the engine profile of [id] with the film, lens, frame or body the user picked */
 async function profile(id) {
-  S.profiles[id] ??= await fetch(`profiles/${id}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json() })
-  return S.profiles[id]
+  const over = S.over[id] ?? {}
+  const legacyFilm = LEGACY_FILM_BODIES.includes(id) && over.emulsion
+  if (!S.catalog || (!isConfig(id) && !legacyFilm)) return rawProfile(id)
+  const key = `${id}|${JSON.stringify(over)}`
+  if (!S.profiles[key]) S.profiles[key] = compose(S.catalog, id, over, legacyFilm ? { [id]: await rawProfile(id) } : {})
+  return S.profiles[key]
+}
+/** what can be swapped on [id] (null when nothing) */
+function choicesOf(id) {
+  if (!S.catalog || (!isConfig(id) && !LEGACY_FILM_BODIES.includes(id))) return null
+  return choices(S.catalog, id)
+}
+function setOver(id, key, value) {
+  const o = { ...(S.over[id] ?? {}) }
+  if (value == null) delete o[key]
+  else o[key] = value
+  // a body without a lens mount cannot keep a lens
+  if (key === "body") delete o.lens
+  S.over[id] = o
+  savePrefs()
 }
 const evArg = (ev) => (ev == null ? NaN : ev)
+const fText = (n) => String(n >= 10 ? Math.round(n) : Math.round(n * 10) / 10).replace(".", ",")
 const shutterText = (s) => (s >= 1 ? `${s} s` : `1/${Math.round(1 / s)}`)
 
 // ── toast ────────────────────────────────────────────────────────────────────
@@ -111,7 +145,7 @@ function toast(msg, ms = 3200) {
 }
 
 // ── gate: support and permission ─────────────────────────────────────────────
-const decadeOf = (c) => (c.video ? "vídeo" : c.decade.replace("late ", "fim dos ").replace("early ", "início dos ").replace("s", ""))
+const decadeOf = (c) => (c.sub ? c.sub : c.video ? "vídeo" : c.decade.replace("late ", "fim dos ").replace("early ", "início dos ").replace("s", ""))
 function gateStatus(msg) { $("#gateStatus").textContent = msg }
 function support() {
   if (!window.isSecureContext) return "Esta página precisa ser aberta por HTTPS para usar a câmera."
@@ -175,29 +209,48 @@ function stopStream() {
   S.stream?.getTracks().forEach((t) => t.stop())
   S.stream = null
   S.track = null
+  S.torchOn = false
+  video.srcObject = null
 }
-async function startCamera() {
+/** opens the camera when its screen is entered; on failure, back home with the reason */
+async function enterCamera() {
+  if (S.stream) return true
   const why = support()
-  if (why) return gateStatus(why)
-  gateStatus("Abrindo a câmera…")
+  if (why) return cameraFailed(why)
+  showVfMessage("Abrindo a câmera…")
   try {
     await openStream()
-    $("#gate").hidden = true
-    $("#cam").hidden = false
-    gateStatus("")
-    S.started = true
-    if (location.hash !== "#camera") history.replaceState(null, "", "#camera")
+    // left the screen while the permission prompt was open: give the camera back
+    if (route?.name !== "camera") stopStream()
+    return true
   } catch (e) {
-    gateStatus(cameraError(e))
+    stopStream()
+    return route?.name === "camera" ? cameraFailed(cameraError(e)) : false
   }
+}
+function cameraFailed(msg) {
+  gateStatus(msg)
+  route = { name: "" }
+  for (const id of Object.values(SCREENS)) $(`#${id}`).hidden = id !== "gate"
+  history.replaceState({ depth: history.state?.depth ?? 0 }, "", location.pathname + location.search)
+  return false
+}
+/** everything the camera holds is let go: video and audio tracks, recorder, torch, timers, panel */
+function leaveCamera() {
+  if (S.recorder) stopRecording()
+  S.countdownAbort = true
+  $("#countdown").hidden = true
+  closePanel()
+  stopStream()
+  mic?.getTracks().forEach((t) => t.stop())
+  mic = null
 }
 // release the camera when the page is hidden, take it back when it returns
 document.addEventListener("visibilitychange", async () => {
-  if (!S.started) return
   if (document.hidden) {
     if (S.recorder) stopRecording()
     stopStream()
-  } else if (!$("#cam").hidden) {
+  } else if (route?.name === "camera") {
     try { await openStream() } catch (e) { showVfMessage(cameraError(e)) }
   }
 })
@@ -242,6 +295,7 @@ function loop() {
 
 // ── cameras ──────────────────────────────────────────────────────────────────
 function formatLabel(p) {
+  if (p.film) return [p.format.filmFormat === "120" ? p.format.frameName : "135", S.catalog?.emulsions.find((e) => e.id === p.film.emulsion)?.short ?? p.film.name]
   if (p.format.video) return ["Video8", "NTSC"]
   if (p.sensor) return ["CCD", `${((p.sensor.width * p.sensor.height) / 1e6).toFixed(1).replace(".", ",")} MP`]
   if (p.format.frame === "sx70") return ["SX-70", "integral"]
@@ -251,6 +305,7 @@ function formatLabel(p) {
 async function selectCamera(id, { quiet = false } = {}) {
   const p = await profile(id)
   S.cam = id
+  S.current = p
   if (!p.format.video) S.lastStill = id
   savePrefs()
   const mode = p.format.video ? "video" : "photo"
@@ -261,7 +316,7 @@ async function selectCamera(id, { quiet = false } = {}) {
   $(`#models button[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: quiet ? "auto" : "smooth" })
   const [a, b] = formatLabel(p)
   $("#fmt").innerHTML = `${a}<sub>${b}</sub>`
-  $("#fmt").title = p.format.note ?? ""
+  $("#fmt").title = [p.format.note, p.optics?.lensName].filter(Boolean).join(" · ")
   updateQuick()
   if (S.panel) renderPanel()
 }
@@ -279,7 +334,7 @@ async function refreshExposure() {
   const err = e.errorStops
   $("#expo").textContent = p.format.video
     ? `${nameOf(S.cam)} · Video8 NTSC · 640×480${S.scene == null ? "" : err ? ` · ${err > 0 ? "+" : "−"}${Math.abs(err).toFixed(1).replace(".", ",")} EV` : ""}`
-    : `ISO ${e.iso} · ${shutterText(e.shutterS)} · f/${String(e.fNumber).replace(".", ",")}${S.scene == null ? " · luz da cena: auto" : ` · ${err >= 0 ? "+" : "−"}${Math.abs(err).toFixed(1).replace(".", ",")} EV`}`
+    : `ISO ${e.iso} · ${shutterText(e.shutterS)} · f/${fText(e.fNumber)}${S.scene == null ? " · luz da cena: auto" : ` · ${err >= 0 ? "+" : "−"}${Math.abs(err).toFixed(1).replace(".", ",")} EV`}`
 }
 function renderModels() {
   $("#models").replaceChildren(
@@ -306,8 +361,8 @@ const NAMES = {
   "canon-sd1000": ["SD1000", "Canon PowerShot SD1000"],
   "fujifilm-f30": ["FinePix F30", "Fujifilm FinePix F30"],
 }
-const shortOf = (id) => NAMES[id]?.[0] ?? nameOf(id) ?? id
-const nameOf = (id) => NAMES[id]?.[1] ?? nameOf(id) ?? id
+const nameOf = (id) => NAMES[id]?.[1] ?? camById(id)?.name ?? id
+const shortOf = (id) => NAMES[id]?.[0] ?? camById(id)?.short ?? nameOf(id)
 
 // ── modes ────────────────────────────────────────────────────────────────────
 function setMode(mode, { fromCamera = false } = {}) {
@@ -392,7 +447,7 @@ $("#vf").addEventListener("click", async (e) => {
 })
 
 // ── quick bar and panel ──────────────────────────────────────────────────────
-const hasFlash = () => { const p = S.profiles[S.cam]; return Boolean(p?.flash?.type && p.flash.type !== "none") }
+const hasFlash = () => { const p = S.current; return Boolean(p?.flash?.type && p.flash.type !== "none") }
 const torchOk = () => S.caps.torch === true
 function updateQuick() {
   const sc = SCENES.find((s) => s.ev === S.scene) ?? SCENES[0]
@@ -449,6 +504,8 @@ $("#qFlash").onclick = toggleFlash
 $("#qTimer").onclick = cycleTimer
 $("#qScene").onclick = () => openPanel("scene")
 $("#qMore").onclick = () => (S.panel ? closePanel() : openPanel(null))
+$("#fmt").onclick = () => (S.panel ? closePanel() : openPanel(choicesOf(S.cam) && S.mode === "photo" ? "film" : null))
+$("#camBack").onclick = () => back()
 
 function openPanel(detail) {
   S.panel = { detail }
@@ -486,11 +543,32 @@ function renderPanel() {
         item("grid", I.grid, "Grade", { on: S.grid, value: S.grid ? "3×3" : "sem" }),
         item("device", I.cam, "Câmera", { value: S.devices.length > 1 ? `${S.devices.length} no aparelho` : "1 no aparelho" }),
       ]
+  const ch = S.mode === "photo" ? choicesOf(S.cam) : null
+  if (ch) {
+    const p = S.current, cat = S.catalog
+    const em = p?.film ? cat.emulsions.find((e) => e.id === p.film.emulsion) : null
+    items.unshift(item("film", I.film, "Filme", { on: Boolean(em), value: em ? em.short : "do perfil" }))
+    if (ch.lenses.length) items.splice(1, 0, item("lens", I.lens, "Lente", { value: cat.lenses.find((l) => l.id === p?.catalog?.lens)?.short ?? "" }))
+    if (ch.frames.length > 1) items.splice(1, 0, item("frame", I.frame, "Quadro", { value: p?.format?.frameName ?? "" }))
+    if (ch.bodies.length) items.splice(1, 0, item("body", I.cam, "Corpo", { value: cat.bodies.find((b) => b.id === p?.catalog?.body)?.short ?? "" }))
+  }
   $("#panelGrid").replaceChildren(...items)
   const seg = (opts, cur, pick) => el("div", { class: "seg" }, opts.map(([v, l]) => el("button", { "aria-pressed": String(v === cur), on: { click: () => pick(v) } }, l)))
   const note = (t) => el("p", { class: "p-note" }, t)
   let detail = []
-  if (d === "flash") {
+  const pick = async (key, v) => { setOver(S.cam, key, v); await selectCamera(S.cam, { quiet: true }); renderPanel() }
+  const list = (opts, cur, key, foot) => [el("div", { class: "seg col" }, opts.map(([v, l]) => el("button", { "aria-pressed": String(v === cur), on: { click: () => pick(key, v) } }, l))), foot ? note(foot) : null]
+  if (d === "film" && ch) {
+    const opts = ch.emulsions.map((e) => [e.id, `${e.name} · ISO ${e.iso}`])
+    if (!isConfig(S.cam)) opts.unshift([null, "Filme original do perfil"])
+    detail = list(opts, S.current?.film?.emulsion ?? null, "emulsion", "Filmes que este corpo aceita (formato e faixa de ISO). Curvas, granulação e nitidez vêm das fichas técnicas; ver docs/camera-research/compatibilidade.md.")
+  } else if (d === "lens" && ch) {
+    detail = list(ch.lenses.map((l) => [l.id, l.name]), S.current?.catalog?.lens, "lens", "A lente escolhida fica registrada em cada foto. Distorção, vinheta e aberração vêm de testes publicados (photozone).")
+  } else if (d === "frame" && ch) {
+    detail = list(ch.frames.map((f) => [f.id, `${f.name} (${f.mm[1]} × ${f.mm[0]} mm)`]), S.current?.catalog?.frame, "frame", "Um negativo maior tem o grão menor na mesma foto.")
+  } else if (d === "body" && ch) {
+    detail = list(ch.bodies.map((b) => [b.id, b.name]), S.current?.catalog?.body, "body")
+  } else if (d === "flash") {
     detail = hasFlash()
       ? [seg([[false, "Desligado"], [true, "Ligado"]], S.flash, (v) => { if (v !== S.flash) toggleFlash() }),
          note(torchOk() ? "Ao fotografar, a luz do aparelho acende e o motor aplica a cobertura do flash da câmera antiga." : "Este aparelho não deixa o navegador acender a luz: o motor simula a exposição e a cobertura do flash da câmera antiga, sem luz real.")]
@@ -550,15 +628,19 @@ document.addEventListener("keydown", (e) => {
   if ($("#cam").hidden || e.target.closest("input, select, textarea")) return
   if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); $("#shutter").click() }
 })
+/** false when the camera was left during the countdown */
 async function countdown() {
-  if (!S.timer) return
+  S.countdownAbort = false
+  if (!S.timer) return true
   const c = $("#countdown")
   c.hidden = false
   for (let s = S.timer; s > 0; s--) {
     c.textContent = s
     await new Promise((r) => setTimeout(r, 1000))
+    if (S.countdownAbort) return false
   }
   c.hidden = true
+  return !S.countdownAbort
 }
 /** the full frame, as the photo the phone would keep, cropped like the viewfinder */
 async function grabFrame() {
@@ -590,7 +672,7 @@ async function grabFrame() {
 async function takePhoto() {
   if (!S.stream) return
   closePanel()
-  await countdown()
+  if (!(await countdown()) || !S.stream) return
   const id = S.cam
   const p = await profile(id)
   const flash = S.flash && hasFlash()
@@ -610,17 +692,19 @@ async function takePhoto() {
   setBusy(-1)
   if (!res.ok) return toast(`Não foi possível revelar: ${res.error}`)
   const blob = new Blob([res.jpeg], { type: "image/jpeg" })
-  const item = await saveDeveloped(blob, original, id, res.info, Math.round(performance.now() - t0))
-  if (p.format.frame === "sx70") openViewer(item.id, { develop: true })
+  const item = await saveDeveloped(blob, original, id, res.info, Math.round(performance.now() - t0), p)
+  if (p.format.frame === "sx70" && route?.name === "camera") openViewer(item.id, { develop: true })
 }
-async function saveDeveloped(blob, original, id, info, ms) {
+async function saveDeveloped(blob, original, id, info, ms, p) {
   const bmp = await createImageBitmap(blob)
   const thumb = await store.thumbOf(bmp, bmp.width, bmp.height)
   bmp.close()
-  const item = { kind: "photo", camera: id, cameraName: nameOf(id), blob, thumb, original, info: { ...info, ms } }
+  const name = p?.film ? p.name : nameOf(id)
+  const extra = p?.film ? { lensName: p.optics?.lensName ?? null, filmName: p.film.name, frameName: p.format.frameName ?? null } : {}
+  const item = { kind: "photo", camera: id, cameraName: name, blob, thumb, original, info: { ...info, ...extra, ms } }
   item.id = await store.add(item)
   setThumb(thumb)
-  toast(`${nameOf(id)} · revelada em ${(ms / 1000).toFixed(1).replace(".", ",")} s`, 2200)
+  toast(`${name} · revelada em ${(ms / 1000).toFixed(1).replace(".", ",")} s`, 2200)
   return item
 }
 function setBusy(d) {
@@ -698,26 +782,19 @@ function stopRecording() {
 const urls = new Set()
 const url = (blob) => { const u = URL.createObjectURL(blob); urls.add(u); return u }
 function freeUrls() { for (const u of urls) URL.revokeObjectURL(u); urls.clear() }
-async function openGallery() {
-  closePanel()
+async function renderGallery() {
   freeUrls()
   const items = await store.list()
   $("#galGrid").replaceChildren(...items.map((it) =>
     el("button", { class: `g-item ${it.kind}`, on: { click: () => openViewer(it.id) } },
       el("img", { src: url(it.thumb), alt: `${it.cameraName}, ${new Date(it.created).toLocaleString("pt-BR")}`, loading: "lazy" }),
-      el("span", { class: "g-cap" }, shortOf(it.camera), it.kind === "video" ? ` · ${Math.round(it.info?.seconds ?? 0)} s` : it.kind === "frame" ? " · quadro" : ""))))
+      el("span", { class: "g-cap" }, it.info?.filmName ? it.cameraName : shortOf(it.camera), it.kind === "video" ? ` · ${Math.round(it.info?.seconds ?? 0)} s` : it.kind === "frame" ? " · quadro" : ""))))
   $("#galEmpty").hidden = items.length > 0
-  $("#gallery").hidden = false
-  if (!location.hash.startsWith("#galeria")) history.pushState(null, "", "#galeria")
 }
-function closeGallery() {
-  $("#gallery").hidden = true
-  if (location.hash === "#galeria") history.back()
-}
-$("#thumb").onclick = openGallery
-$("#gateGallery").onclick = openGallery
-$("#galClose").onclick = () => { $("#gallery").hidden = true; history.replaceState(null, "", S.started ? "#camera" : location.pathname) }
-$("#galImport").onchange = (e) => e.target.files[0] && openEditor(e.target.files[0])
+$("#thumb").onclick = () => go("galeria")
+$("#gateGallery").onclick = () => go("galeria")
+$("#galClose").onclick = () => back()
+$("#galImport").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) openEditor(f) }
 
 // SX-70 development, from the engine's sx70DevelopMatrix (pipeline.dart)
 function developMatrix(t) {
@@ -739,9 +816,16 @@ function develop(img, seconds = 8) {
   }
   requestAnimationFrame(step)
 }
-async function openViewer(id, { develop: dev = false } = {}) {
+let developNext = false
+function openViewer(id, { develop: dev = false } = {}) {
+  developNext = dev
+  return go(`foto/${id}`)
+}
+async function renderViewer(id) {
   const it = await store.get(id)
-  if (!it) return
+  if (!it) { $("#vStage").replaceChildren(); $("#vInfo").textContent = "Esta foto não está mais na galeria."; $("#vActions").replaceChildren(); $("#vTitle").textContent = ""; return }
+  const dev = developNext
+  developNext = false
   const stage = $("#vStage")
   const date = new Date(it.created).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
   $("#vTitle").textContent = `${it.cameraName} · ${date}`
@@ -754,9 +838,10 @@ async function openViewer(id, { develop: dev = false } = {}) {
     media = el("img", { src: url(it.blob), alt: `Foto feita com a ${it.cameraName}` })
     $("#vInfo").textContent = it.kind === "frame"
       ? `Quadro extraído de um vídeo Video8 · ${i.width}×${i.height}`
-      : [`${i.width}×${i.height}`, i.iso && `ISO ${i.iso}`, i.shutterS && shutterText(i.shutterS) + " s", i.fNumber && `f/${String(i.fNumber).replace(".", ",")}`,
+      : [i.filmName, i.lensName, i.frameName, `${i.width}×${i.height}`, i.iso && `ISO ${i.iso}`, i.shutterS && shutterText(i.shutterS) + " s", i.fNumber && `f/${fText(i.fNumber)}`,
          i.measured ? `cena EV ${(+i.sceneEv100).toFixed(1).replace(".", ",")}` : "luz da cena desconhecida",
          i.errorStops ? `erro ${i.errorStops > 0 ? "+" : "−"}${Math.abs(i.errorStops).toFixed(1).replace(".", ",")} EV` : null,
+         i.film?.labStops ? `laboratório ${i.film.labStops > 0 ? "−" : "+"}${Math.abs(i.film.labStops).toFixed(1).replace(".", ",")} EV na cópia` : null,
          i.shakePx >= 1 ? `tremido ${Math.round(i.shakePx)} px` : null, i.note].filter(Boolean).join(" · ")
   }
   stage.replaceChildren(media)
@@ -773,9 +858,8 @@ async function openViewer(id, { develop: dev = false } = {}) {
     it.camera === "polaroid-sx70" && it.kind === "photo" ? el("button", { class: "btn glass", on: { click: () => develop(media) } }, "Ver revelar de novo") : null,
     el("button", { class: "btn glass danger-text", on: { click: () => confirmDelete(it) } }, "Apagar"),
   )
-  $("#viewer").hidden = false
 }
-$("#vClose").onclick = () => { $("#viewer").hidden = true; $("#vStage").replaceChildren(); openGallery() }
+$("#vClose").onclick = () => back()
 async function extractFrame(v, it) {
   if (!v.videoWidth || v.readyState < 2) {
     await Promise.race([new Promise((r) => v.addEventListener("loadeddata", r, { once: true })), new Promise((r) => setTimeout(r, 3000))])
@@ -794,28 +878,40 @@ async function extractFrame(v, it) {
 function confirmDelete(it) {
   $("#confirmText").textContent = `Apagar este ${it.kind === "video" ? "vídeo" : "arquivo"} da galeria deste navegador? Não dá para desfazer.`
   $("#confirm").hidden = false
+  $("#confirmNo").focus()
   $("#confirmNo").onclick = () => { $("#confirm").hidden = true }
   $("#confirmYes").onclick = async () => {
     $("#confirm").hidden = true
     await store.remove(it.id)
     const last = await store.latest()
     setThumb(last?.thumb ?? null)
-    $("#viewer").hidden = true
-    openGallery()
+    go("galeria", { replace: true })
   }
 }
 
-// ── editor: develop an existing photo with any camera ───────────────────────
-const E = { bitmap: null, bytes: null, cam: S.lastStill, ev: null, exif: null, look: null }
-async function openEditor(file, { from = null } = {}) {
-  $("#viewer").hidden = true
-  $("#gallery").hidden = true
-  $("#editor").hidden = false
-  if (!location.hash.startsWith("#importar")) history.pushState(null, "", "#importar")
-  E.cam = from?.camera && !camById(from.camera)?.video ? from.camera : S.lastStill
+// ── editor (Revelar): develop an existing photo with any camera and film ────
+const E = { bitmap: null, bytes: null, cam: S.lastStill, ev: null, exif: null, look: null, before: null }
+function enterEditor() {
   if (!E.look) { try { E.look = new Look($("#eView")) } catch { E.look = null } }
+  if (!camById(E.cam) || camById(E.cam)?.video) E.cam = S.lastStill
   renderEditorModels()
+  $("#eHint").hidden = Boolean(E.bitmap)
+  if (!E.bitmap) {
+    $("#eView").hidden = true
+    $("#eCompare").hidden = true
+    $("#eAfter").hidden = true
+    $("#eRun").disabled = true
+  }
+}
+async function openEditor(file, { from = null } = {}) {
+  if (from?.camera && camById(from.camera) && !camById(from.camera).video) E.cam = from.camera
+  if (route?.name !== "revelar") await go("revelar")
   if (file) await loadEditorFile(file)
+}
+function pickPhoto() {
+  const f = $("#eFile")
+  f.value = ""
+  f.click()
 }
 async function loadEditorFile(file) {
   if (!/^image\//.test(file.type)) return ($("#eStatus").textContent = "Use uma foto (JPEG, PNG, WebP ou HEIC, se o navegador abrir).")
@@ -834,7 +930,10 @@ async function loadEditorFile(file) {
   // keep a canvas, not an ImageBitmap: WebGL ignores UNPACK_FLIP_Y_WEBGL for
   // ImageBitmaps, so the preview of an imported photo came out upside down
   E.bitmap = c
-  E.bytes = new Uint8Array(await (await (() => { const cc = new OffscreenCanvas(E.bitmap.width, E.bitmap.height); cc.getContext("2d").drawImage(E.bitmap, 0, 0); return cc.convertToBlob({ type: "image/jpeg", quality: 0.95 }) })()).arrayBuffer())
+  // the EXIF of a JPEG is kept: the original bytes go to the engine when they
+  // are a JPEG under the size cap; otherwise a re-encoded copy (no EXIF)
+  const raw = new Uint8Array(await file.arrayBuffer())
+  E.bytes = /jpe?g/.test(file.type) && k === 1 ? raw : new Uint8Array(await (await c.convertToBlob({ type: "image/jpeg", quality: 0.95 })).arrayBuffer())
   E.original = new Blob([E.bytes], { type: "image/jpeg" })
   const evSel = $("#eEv")
   evSel.replaceChildren(
@@ -852,6 +951,7 @@ async function loadEditorFile(file) {
 }
 const editorEv = () => { const v = $("#eEv").value; return v === "exif" ? E.exif.ev100 : v === "" ? null : +v }
 async function editorPreview() {
+  renderEditorConfig()
   if (!E.bitmap || !E.look) return
   const p = await profile(E.cam)
   const flash = $("#eFlash").checked && Boolean(p.flash?.type && p.flash.type !== "none")
@@ -869,72 +969,166 @@ function renderEditorModels() {
   $("#eModels").replaceChildren(...S.cameras.filter((c) => !c.video).map((c) =>
     el("button", { role: "radio", "aria-checked": String(c.id === E.cam), on: { click: async () => { E.cam = c.id; renderEditorModels(); showEditorPreview(); await editorPreview() } } }, el("span", { class: "name" }, nameOf(c.id)), el("span", { class: "dec" }, decadeOf(c)))))
 }
+/** film, lens, frame and body of the chosen camera, when they can be swapped */
+async function renderEditorConfig() {
+  const box = $("#eConfig")
+  const ch = choicesOf(E.cam)
+  if (!ch) return box.replaceChildren()
+  const p = await profile(E.cam)
+  const sel = (label, key, opts, cur) => {
+    const s = el("select", { on: { change: async () => { setOver(E.cam, key, s.value || null); showEditorPreview(); await editorPreview(); if (E.cam === S.cam) selectCamera(S.cam, { quiet: true }) } } },
+      opts.map(([v, l]) => el("option", { value: v ?? "" }, l)))
+    s.value = cur ?? ""
+    return el("label", { class: "field" }, label, s)
+  }
+  const emOpts = ch.emulsions.map((e) => [e.id, `${e.name} · ISO ${e.iso}`])
+  if (!isConfig(E.cam)) emOpts.unshift([null, "Filme original do perfil"])
+  box.replaceChildren(...[
+    ch.bodies.length ? sel("Corpo", "body", ch.bodies.map((b) => [b.id, b.name]), p.catalog?.body) : null,
+    ch.lenses.length ? sel("Lente", "lens", ch.lenses.map((l) => [l.id, l.name]), p.catalog?.lens) : null,
+    ch.frames.length > 1 ? sel("Quadro", "frame", ch.frames.map((f) => [f.id, f.name]), p.catalog?.frame) : null,
+    sel("Filme", "emulsion", emOpts, p.film?.emulsion ?? null),
+  ].filter(Boolean))
+}
 function showEditorPreview() {
-  $("#eView").hidden = false
-  $("#eResult").hidden = true
+  $("#eView").hidden = !E.bitmap
+  $("#eCompare").hidden = true
   $("#eAfter").hidden = true
 }
 $("#eEv").onchange = () => { showEditorPreview(); editorPreview() }
 $("#eFlash").onchange = () => { showEditorPreview(); editorPreview() }
-$("#eFile").onchange = (e) => e.target.files[0] && loadEditorFile(e.target.files[0])
+$("#eFile").onchange = (e) => { const f = e.target.files[0]; if (f) loadEditorFile(f) }
 $("#eAgain").onclick = showEditorPreview
-$("#eClose").onclick = () => {
-  $("#editor").hidden = true
-  history.replaceState(null, "", S.started ? "#camera" : location.pathname)
-  if (!S.started) $("#gate").hidden = false
+$("#eOther").onclick = pickPhoto
+$("#ePick").onclick = pickPhoto
+$("#eClose").onclick = () => back()
+$("#eSplit").oninput = (e) => $("#eCompare").style.setProperty("--split", `${e.target.value}%`)
+$("#eToggle").onclick = () => {
+  const on = $("#eCompare").classList.toggle("single")
+  $("#eToggle").setAttribute("aria-pressed", String(!on))
+  $("#eToggle").textContent = on ? "Antes e depois" : "Só a revelada"
+}
+/** the original cropped like the engine crops it (cropToFormat), for the side by side */
+async function beforeFor(w, h) {
+  const src = E.bitmap
+  const target = w / h
+  let cw = src.width, ch = src.height
+  if (cw / ch > target) cw = Math.round(ch * target)
+  else ch = Math.round(cw / target)
+  const c = new OffscreenCanvas(w, h)
+  c.getContext("2d").drawImage(src, (src.width - cw) / 2, (src.height - ch) / 2, cw, ch, 0, 0, w, h)
+  return c.convertToBlob({ type: "image/jpeg", quality: 0.9 })
 }
 $("#eRun").onclick = async () => {
   if (!E.bytes) return
   $("#eRun").disabled = true
   const p = await profile(E.cam)
   const flash = $("#eFlash").checked && Boolean(p.flash?.type && p.flash.type !== "none")
-  $("#eStatus").textContent = `Revelando como ${nameOf(E.cam)}…`
+  $("#eStatus").textContent = `Revelando como ${p.film ? p.name : nameOf(E.cam)}…`
   const t0 = performance.now()
   const res = await engine({ type: "render", bytes: E.bytes.slice(), profile: JSON.stringify(p), ev: evArg(editorEv()), flash, maxPixels: MAX_PIXELS })
   $("#eRun").disabled = false
   if (!res.ok) return ($("#eStatus").textContent = `Não foi possível revelar: ${res.error}`)
   const blob = new Blob([res.jpeg], { type: "image/jpeg" })
   const ms = Math.round(performance.now() - t0)
-  await saveDeveloped(blob, E.original, E.cam, res.info, ms)
+  await saveDeveloped(blob, E.original, E.cam, res.info, ms, p)
+  const i = res.info
   const u = url(blob)
   $("#eResult").src = u
-  $("#eResult").hidden = false
+  // SX-70 adds its white frame: the side by side would not line up, show it alone
+  const framed = p.format.frame === "sx70"
+  $("#eBefore").src = framed ? "" : url(await beforeFor(i.width, i.height))
+  $("#eCompare").classList.toggle("single", framed)
+  $("#eToggle").hidden = framed
+  $("#eToggle").setAttribute("aria-pressed", "true")
+  $("#eToggle").textContent = "Só a revelada"
+  $("#eCompare").hidden = false
   $("#eView").hidden = true
   $("#eSave").href = u
-  $("#eSave").download = `vintage-camera-${E.cam}.jpg`
+  $("#eSave").download = `vintage-camera-${p.id}.jpg`
   $("#eAfter").hidden = false
-  if (p.format.frame === "sx70") develop($("#eResult"))
-  const i = res.info
-  $("#eStatus").textContent = `Revelada em ${(ms / 1000).toFixed(1).replace(".", ",")} s · ${i.width}×${i.height} · ISO ${i.iso} · ${shutterText(i.shutterS)} s · f/${String(i.fNumber).replace(".", ",")} · guardada na galeria.`
+  if (framed) develop($("#eResult"))
+  $("#eStatus").textContent = [`Revelada em ${(ms / 1000).toFixed(1).replace(".", ",")} s`, `${i.width}×${i.height}`, p.optics?.lensName && p.film ? p.optics.lensName : null, `ISO ${i.iso}`, `${shutterText(i.shutterS)} s`, `f/${fText(i.fNumber)}`, "guardada na galeria"].filter(Boolean).join(" · ")
 }
-$("#gateImport").onclick = () => { $("#gate").hidden = true; openEditor(null); $("#eFile").click() }
+$("#gateImport").onclick = () => { pickPhoto(); openEditor(null) }
 
-// ── routes ───────────────────────────────────────────────────────────────────
-window.addEventListener("popstate", () => {
-  if (!location.hash.startsWith("#galeria")) $("#gallery").hidden = true
-  if (!location.hash.startsWith("#importar")) { $("#editor").hidden = true; if (!S.started) $("#gate").hidden = false }
+// ── navigation ───────────────────────────────────────────────────────────────
+// One screen at a time, each with its own address: home (no hash), #camera,
+// #revelar, #galeria and #foto/<id>. Every move goes through history, so the
+// browser's back button, the on-screen back buttons and Escape all do the
+// same thing, and no screen is a dead end. history.state.depth counts the
+// steps taken inside the app: at 0 "back" goes home instead of leaving.
+const SCREENS = { "": "gate", camera: "cam", revelar: "editor", galeria: "gallery", foto: "viewer" }
+let route = null
+const parseRoute = (h) => {
+  const [name, arg] = h.replace(/^#/, "").split("/")
+  // the old address of the editor still works
+  const n = name === "importar" ? "revelar" : name
+  return { name: n in SCREENS ? n : "", arg }
+}
+function go(hash, { replace = false } = {}) {
+  const depth = (history.state?.depth ?? 0) + (replace ? 0 : 1)
+  history[replace ? "replaceState" : "pushState"]({ depth }, "", hash ? `#${hash}` : location.pathname + location.search)
+  return show(parseRoute(hash))
+}
+function back() {
+  if ((history.state?.depth ?? 0) > 0) history.back()
+  else go("", { replace: true })
+}
+async function show(r) {
+  const prev = route
+  route = r
+  if (prev?.name === "camera" && r.name !== "camera") leaveCamera()
+  if (r.name !== "foto") $("#vStage").replaceChildren()
+  for (const [name, id] of Object.entries(SCREENS)) $(`#${id}`).hidden = name !== r.name
+  if (r.name === "camera") await enterCamera()
+  else if (r.name === "galeria") await renderGallery()
+  else if (r.name === "foto") await renderViewer(Number(r.arg))
+  else if (r.name === "revelar") enterEditor()
+}
+addEventListener("popstate", () => show(parseRoute(location.hash)))
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return
+  if (!$("#confirm").hidden) { $("#confirm").hidden = true; return }
+  if (S.panel) { closePanel(); return }
+  if (route?.name) { e.preventDefault(); back() }
 })
 
 // ── start ────────────────────────────────────────────────────────────────────
-$("#openCam").onclick = startCamera
+$("#openCam").onclick = () => { gateStatus(""); go("camera") }
 $("#flip").innerHTML = I.flip
+startHome({ canvas: $("#homeBg"), home: $("#gate"), clock: $("#clock"), place: $("#clockPlace") })
 try {
-  S.cameras = await fetch("cameras.json").then((r) => r.json())
+  const [cams, cat] = await Promise.all([fetch("cameras.json").then((r) => r.json()), fetch("catalog.json").then((r) => r.json())])
+  S.cameras = cams
+  S.catalog = cat
 } catch {
   gateStatus("Não foi possível carregar a lista de câmeras. Verifique a conexão e recarregue.")
 }
 if (!look) gateStatus("Este navegador não tem WebGL2: o visor não consegue mostrar o perfil de cada câmera ao vivo. Fotografar e revelar continuam funcionando, sem a prévia filtrada.")
 if (!camById(S.cam)) S.cam = "contax-t2"
+if (!camById(S.lastStill) || camById(S.lastStill).video) S.lastStill = "contax-t2"
+E.cam = S.lastStill
 renderModels()
-await selectCamera(S.cam, { quiet: true })
+await selectCamera(S.cam, { quiet: true }).catch(() => selectCamera("contax-t2", { quiet: true }))
 const last = await store.latest().catch(() => null)
 setThumb(last?.thumb ?? null)
 const why = support()
 if (why) { gateStatus(why); $("#openCam").disabled = true }
-if (location.hash === "#importar") { $("#gate").hidden = true; openEditor(null) }
-else if (location.hash === "#galeria") openGallery()
 // Without WebGL2 the viewfinder shows the camera as it is
 if (!look) {
   view.hidden = true
   video.classList.add("raw")
+}
+// the first screen: the camera is only opened by a tap, unless permission was already given
+{
+  const first = parseRoute(location.hash)
+  let ok = true
+  if (first.name === "camera") {
+    const st = await navigator.permissions?.query({ name: "camera" }).catch(() => null)
+    ok = st?.state === "granted"
+    if (!ok) gateStatus("Toque em Câmera para abrir o visor.")
+  }
+  history.replaceState({ depth: 0 }, "", ok && first.name ? location.hash : location.pathname + location.search)
+  await show(ok ? first : { name: "" })
 }

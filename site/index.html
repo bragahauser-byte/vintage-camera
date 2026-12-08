@@ -4,27 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Vintage Camera</title>
-  <meta name="description" content="Fotografe com dez câmeras históricas no navegador: preview ao vivo com o perfil de cada câmera, revelação pelo motor de imagem, vídeo Video8 e galeria local.">
+  <meta name="description" content="Fotografe com câmeras e filmes históricos no navegador: preview ao vivo, revelação pelo motor de imagem com curvas de filme publicadas, vídeo Video8 e galeria local.">
   <meta name="theme-color" content="#000000">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="fonts/PPPangramSans-Medium.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="camera.css">
 </head>
 <body data-mode="photo">
-  <!-- entrance: permission is asked only after a tap, and everything that can go wrong is said here -->
-  <section class="gate" id="gate">
-    <div class="gate-body">
-      <p class="eyebrow">Vintage Camera</p>
-      <h1>Dez câmeras<br><span class="grey">no seu visor.</span></h1>
-      <p class="gate-text">O navegador vai pedir acesso à câmera. A imagem é processada aqui, no seu aparelho: nada é enviado.</p>
-      <div class="gate-actions">
-        <button class="btn glass primary" id="openCam">Abrir a câmera</button>
-        <button class="btn glass" id="gateImport">Revelar uma foto existente</button>
-        <button class="btn glass" id="gateGallery">Galeria</button>
-      </div>
-      <p class="gate-status" id="gateStatus" role="status" aria-live="polite"></p>
+  <!-- home: the light of a film moving behind three ways in. Permission is asked only after a tap. -->
+  <section class="home" id="gate" aria-labelledby="homeTitle">
+    <canvas class="home-bg" id="homeBg" aria-hidden="true"></canvas>
+    <header class="home-top">
+      <h1 class="home-title" id="homeTitle">Vintage Camera</h1>
+      <p class="home-clock"><span class="soft" id="clockPlace"></span> <time id="clock"></time></p>
+    </header>
+    <div class="home-body">
+      <p class="home-lede">Câmeras e filmes de outras décadas no seu visor. <span class="soft">A imagem é processada no aparelho: nada é enviado.</span></p>
+      <p class="home-status" id="gateStatus" role="status" aria-live="polite"></p>
     </div>
+    <nav class="home-nav" aria-label="Principal">
+      <button class="home-pill" id="openCam">Câmera</button>
+      <button class="home-pill" id="gateImport">Revelar</button>
+      <button class="home-pill" id="gateGallery">Galeria</button>
+    </nav>
   </section>
 
   <main class="cam" id="cam" hidden>
@@ -41,7 +49,10 @@
     </div>
 
     <header class="top">
-      <button class="pill fmt" id="fmt" aria-label="Formato da câmera"></button>
+      <div class="top-left">
+        <button class="pill back-btn" id="camBack" aria-label="Sair da câmera e voltar ao início"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="pill fmt" id="fmt" aria-label="Formato e filme"></button>
+      </div>
       <div class="pill row" role="toolbar" aria-label="Ajustes rápidos">
         <button class="ico" id="qScene" aria-label="Luz da cena"></button>
         <button class="ico" id="qFlash" aria-label="Flash"></button>
@@ -77,7 +88,7 @@
   <!-- gallery and viewer -->
   <section class="sheet" id="gallery" hidden aria-label="Galeria">
     <header class="sheet-head">
-      <button class="btn small glass" id="galClose">← Voltar</button>
+      <button class="btn small glass" id="galClose"><span aria-hidden="true">←</span> Voltar</button>
       <h2>Galeria</h2>
       <label class="btn small glass">Importar<input type="file" id="galImport" accept="image/*" hidden></label>
     </header>
@@ -88,7 +99,7 @@
 
   <section class="sheet viewer" id="viewer" hidden aria-label="Foto">
     <header class="sheet-head">
-      <button class="btn small glass" id="vClose">← Galeria</button>
+      <button class="btn small glass" id="vClose"><span aria-hidden="true">←</span> Galeria</button>
       <p class="v-title" id="vTitle"></p>
       <span></span>
     </header>
@@ -97,25 +108,40 @@
     <div class="v-actions" id="vActions"></div>
   </section>
 
-  <!-- import and develop: any photo, any of the ten cameras -->
+  <!-- develop: any photo, any camera and film -->
   <section class="sheet editor" id="editor" hidden aria-label="Revelar uma foto">
     <header class="sheet-head">
-      <button class="btn small glass" id="eClose">← Voltar</button>
+      <button class="btn small glass" id="eClose"><span aria-hidden="true">←</span> Voltar</button>
       <h2>Revelar</h2>
-      <label class="btn small glass">Outra foto<input type="file" id="eFile" accept="image/*" hidden></label>
+      <button class="btn small glass" id="eOther">Outra foto</button>
     </header>
+    <input type="file" id="eFile" accept="image/*" hidden>
     <div class="e-body">
-      <div class="e-stage"><canvas id="eView" aria-label="Prévia"></canvas><img id="eResult" alt="Foto revelada" hidden><p class="e-hint" id="eHint">Escolha uma foto do aparelho.</p></div>
+      <div class="e-stage" id="eStage">
+        <canvas id="eView" aria-label="Prévia"></canvas>
+        <div class="e-compare" id="eCompare" hidden>
+          <img id="eBefore" alt="Antes: a foto original">
+          <img id="eResult" alt="Depois: a foto revelada">
+          <input type="range" id="eSplit" min="0" max="100" value="50" aria-label="Divisão entre antes e depois">
+          <span class="e-tag left">Antes</span><span class="e-tag right">Depois</span>
+        </div>
+        <div class="e-empty" id="eHint">
+          <p>Escolha uma foto do aparelho para revelar com qualquer câmera e filme.</p>
+          <button class="btn glass primary" id="ePick">Escolher foto</button>
+        </div>
+      </div>
       <div class="e-side glass-card">
         <p class="e-title">Câmera</p>
         <div class="e-models" id="eModels" role="radiogroup" aria-label="Câmera"></div>
+        <div class="e-config" id="eConfig"></div>
         <label class="field">Luz da cena<select id="eEv"></select></label>
         <label class="check"><input type="checkbox" id="eFlash"> Flash disparado</label>
         <button class="btn glass primary wide" id="eRun" disabled>Revelar</button>
         <p class="e-status" id="eStatus" role="status" aria-live="polite"></p>
         <div class="e-after" id="eAfter" hidden>
-          <a class="btn glass wide" id="eSave" download>Baixar</a>
-          <button class="btn glass wide" id="eAgain">Voltar à prévia</button>
+          <a class="btn glass primary" id="eSave" download>Baixar</a>
+          <button class="btn glass" id="eToggle" aria-pressed="true">Antes e depois</button>
+          <button class="btn glass" id="eAgain">Ajustar e revelar de novo</button>
         </div>
       </div>
     </div>

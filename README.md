@@ -47,6 +47,28 @@ Ou seja: o núcleo (pesquisa, perfis e motor) e a câmera web existem. O app nat
 | 9 | Canon PowerShot SD1000 / Digital IXUS 70 | anos 2000 | compacta digital, CCD 1/2,5" | programa com ISO automático | embutido |
 | 10 | Fujifilm FinePix F30 | anos 2000 | compacta digital, Super CCD HR 1/1,7" | programa com ISO automático | embutido |
 
+### Catálogo modular: câmeras e filmes (11 a 16)
+
+| # | Configuração | O que pode ser trocado |
+|---|---|---|
+| 11 | 120 Médio formato — Portra 400 | quadro (6×4,5, 6×6, 6×7, 6×9) e filme 120 |
+| 12 | 120 Médio formato — Gold 200 | quadro e filme 120 |
+| 13 | Canon EOS-1V — Portra 800 | lente EF (fica registrada em cada foto) e filme 135 |
+| 14 | Olympus 35 SP — CineStill 400D | filme 135 (halation só em altas luzes) |
+| 15 | Olympus 35 SP — Superia X-TRA 400 | filme 135 |
+| 16 | 35 mm — Superia X-TRA 400 | corpo 135 e filme 135 |
+
+Essas configurações passam por um caminho de negativo colorido no motor (`lib/engine/film.dart`), separado em etapas:
+
+1. sensibilidade espectral;
+2. halation;
+3. nitidez por camada (MTF);
+4. curvas características;
+5. grão em densidade;
+6. laboratório e digitalização.
+
+Os dados de cada etapa vêm das fichas técnicas da Kodak e da Fujifilm. O que é medido, derivado ou ajustado está em [`docs/camera-research/README.md`](docs/camera-research/README.md#catálogo-modular-configurações-11-a-16) e [`known-limitations.md`](docs/camera-research/known-limitations.md#catálogo-modular-e-emulsões).
+
 Há uma ficha por câmera em [`docs/camera-research/`](docs/camera-research/) e um JSON de parâmetros em [`docs/camera-research/parameters/`](docs/camera-research/parameters/). Cada valor tem um campo `basis`, que vale `fact`, `derived`, `approximation` ou `tuned`.
 
 ![A mesma carta de teste nas dez câmeras](docs/images/carta-10-cameras.jpg)
@@ -144,6 +166,10 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
 
 - **Código:**
   - `site/`: a câmera (`index.html`, `camera.css`); `site/camera/` só redireciona o endereço antigo.
+    - `home.js`: a tela inicial, com o fundo em WebGL (faixas lentas de luz de filme), o relógio local e a navegação. Respeita "reduzir movimento" e pausa quando a aba fica oculta.
+    - `compose.js`: junta corpo, lente, quadro, filme e digitalização no perfil que o motor lê. É usado também pelo build.
+    - navegação: cada tela tem um endereço (`#camera`, `#revelar`, `#galeria`, `#foto/<id>`). O botão voltar do navegador, os botões de voltar e o Esc fazem a mesma coisa. Ao sair da câmera, todas as trilhas de vídeo e áudio são encerradas.
+    - ícones: `site/favicon.ico` (16, 32, 48), `site/icons/` (PNG 16 a 512) e `manifest.webmanifest`, gerados a partir do emoji 📸 em `site/icons/original/` (o 180, o 192 e o 512 foram ampliados do original de 160 px).
     - `look.js`: o preview ao vivo, com a pipeline do motor portada para WebGL2 em duas passadas.
     - `camera.js`: getUserMedia, os controles, a captura, o Video8 com MediaRecorder, a galeria e o editor.
     - `store.js`: a galeria, em IndexedDB.

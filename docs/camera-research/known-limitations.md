@@ -53,3 +53,39 @@ O celular já processa a imagem (HDR, redução de ruído, nitidez, tom local) a
 
 - Testes unitários dos parâmetros (`test/profiles_test.dart`).
 - Testes do motor sobre uma cena sintética de teste (`test/engine_test.dart`). Eles conferem que cada perfil produz um resultado diferente dos outros e que as regras de exposição respondem ao EV da cena.
+
+## Catálogo modular e emulsões
+
+O caminho de negativo colorido (`lib/engine/film.dart`) só é usado pelos perfis que têm um bloco `film` (configurações 11–16 e Contax T2 / LC-A com um filme do catálogo). Os dez perfis originais continuam no caminho antigo, e um teste de regressão ([`test/regression_test.dart`](../../test/regression_test.dart)) prova que os pixels deles não mudaram.
+
+**Medido (fonte publicada):**
+- curvas características por camada (Portra 400, Portra 800 com push 1 e 2, Gold 200, Superia X-TRA 400), relativas ao log H de referência;
+- sensibilidade espectral das três camadas;
+- MTF por camada (Portra 400 e 800; Superia só uma curva);
+- granulação RMS do Superia (4, abertura de 48 µm);
+- latitude do Gold 200 (−2 a +3 stops);
+- especificações da EOS-1V, da 35 SP e das lentes EF; distorção, vinheta aberta e AC lateral das lentes EF (photozone).
+
+**Derivado (fórmula documentada):**
+- matriz espectral 3×3, que supõe espectros em caixa de 100 nm para as primárias sRGB (aproximação: cenas reais não são caixas);
+- MTF50 e o σ da gaussiana equivalente;
+- granulação por pixel pela lei de Selwyn (σ·√área constante), o que torna o grão menor no 120 e quando a foto sai menor;
+- log H de referência do Superia (−1,67), do item 12 da folha (densidade vermelha do cartão cinza).
+
+**Aproximado ou ajustado (`approximation`, `tuned`, `substitute`):**
+- RMS dos filmes Kodak: a Kodak só publica o Print Grain Index e diz que ele não se converte em RMS. O app ancora o Portra 400 no RMS do Superia e escala 6% por 4 PGI. Isso é uma aproximação;
+- CineStill 400D: curvas, MTF e grão do Portra 400 (substituto); halation com limiar, raio e força escolhidos (a CineStill só descreve um "red halation glow" nas altas luzes);
+- interimagem e saturação, calor, curva de cópia e digitalização (`scans` em `catalog.mjs`): nenhum fabricante publica efeitos DIR em número, e os perfis de Frontier ou Noritsu não são públicos;
+- correção do laboratório: a latitude publicada (Gold) ou descrita (demais) vira a faixa em que a cópia volta ao cinza;
+- programa de exposição da EOS-1V (a linha de programa não é publicada) e dos corpos genéricos;
+- óptica da G.Zuiko 42 f/1.7: sem teste publicado lido, os valores são tuned;
+- a EF 24-70L só está disponível na posição de 40 mm.
+
+**Não reproduzido:**
+- a máscara laranja e a densidade espectral dos corantes entram só implicitamente (a inversão neutraliza o cinza por canal);
+- reciprocidade (os tempos simulados ficam dentro da faixa sem correção da Kodak e da Fuji, exceto exposições longas da EOS-1V);
+- adjacência e o MTF acima de 100% em baixas frequências;
+- variação entre lotes, idade do filme e química do laboratório;
+- profundidade de campo e bokeh (a foto do celular não tem profundidade).
+
+**Prévia ao vivo:** `look.js` não tem as curvas. Nas configurações de filme, a prévia usa uma aproximação de tom e cor, e só a foto revelada passa pelo caminho completo da emulsão.

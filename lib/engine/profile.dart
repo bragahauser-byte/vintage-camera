@@ -192,13 +192,19 @@ class ExposureParams {
     this.apertureRange,
     this.isoRange,
     this.wheelDefaultStops = 0,
+    this.programStart,
+    this.programEnd,
   });
   final ExposureMode mode;
   final double? shutterS, shutterFlashS, filmIso, calibratedIso, latitudeOver, latitudeUnder;
   final List<double>? shutterRange, apertureRange, isoRange;
   final double wheelDefaultStops;
+
+  /// program line of a film body: (f-number, seconds) where it starts and ends
+  final List<double>? programStart, programEnd;
   factory ExposureParams.fromJson(Map<String, dynamic> j) {
     final lat = j['latitude'] as Map<String, dynamic>?;
+    final prog = j['program'] as Map<String, dynamic>?;
     List<double>? r(String k) => j[k] == null ? null : _dl(j[k]);
     return ExposureParams(
       mode: j['mode'] == 'fixed' ? ExposureMode.fixed : ExposureMode.auto,
@@ -212,6 +218,8 @@ class ExposureParams {
       apertureRange: r('apertureRange'),
       isoRange: r('isoRange'),
       wheelDefaultStops: _d(j['wheelDefaultStops']),
+      programStart: prog == null ? null : _dl(prog['start']),
+      programEnd: prog == null ? null : _dl(prog['end']),
     );
   }
 }
@@ -235,6 +243,111 @@ class FlashParams {
     rangeM: j['rangeM'] == null ? null : _d(j['rangeM']),
     shotsPerCube: j['shotsPerCube'] == null ? null : _d(j['shotsPerCube']).round(),
   );
+}
+
+/// A colour negative emulsion, its development and its scan (film.dart).
+/// Curves are density against log exposure relative to the sheet's reference
+/// exposure (an 18 % grey card correctly exposed is 0).
+class FilmParams {
+  const FilmParams({
+    required this.emulsion,
+    required this.iso,
+    required this.curves,
+    required this.gamma,
+    required this.matrix,
+    required this.mtf50,
+    required this.rms48,
+    required this.labUnder,
+    required this.labOver,
+    required this.interimage,
+    required this.warmth,
+    required this.frameMm,
+    required this.scanContrast,
+    required this.scanLo,
+    required this.scanHi,
+    required this.scanSaturation,
+    required this.scanSharpen,
+    this.halation,
+  });
+  final String emulsion;
+  final double iso;
+
+  /// r, g, b: [(log H − log H ref, density)] sorted by log H
+  final List<List<(double, double)>> curves;
+  final List<double> gamma, matrix, mtf50, frameMm;
+  final double rms48, labUnder, labOver, interimage, warmth;
+  final double scanContrast, scanLo, scanHi, scanSaturation, scanSharpen;
+  final HalationParams? halation;
+
+  factory FilmParams.fromJson(Map<String, dynamic> j) {
+    final c = j['curves'] as Map<String, dynamic>;
+    List<(double, double)> curve(String k) => [for (final p in c[k] as List) (_d((p as List)[0]), _d(p[1]))];
+    final scan = (j['scan'] as Map<String, dynamic>?) ?? const {};
+    final lab = j['lab'] as Map<String, dynamic>;
+    final h = j['halation'] as Map<String, dynamic>?;
+    return FilmParams(
+      emulsion: j['emulsion'] as String,
+      iso: _d(j['iso'], 400),
+      curves: [curve('r'), curve('g'), curve('b')],
+      gamma: _dl(j['gamma']),
+      matrix: _dl(j['matrix']),
+      mtf50: _dl(j['mtf50']),
+      rms48: _d(j['rms48'], 0.004),
+      labUnder: _d(lab['under'], 2),
+      labOver: _d(lab['over'], 3),
+      interimage: _d(j['interimage']),
+      warmth: _d(j['warmth']),
+      frameMm: j['frameMm'] == null ? const [36, 24] : _dl(j['frameMm']),
+      scanContrast: _d(scan['contrast'], 1),
+      scanLo: _d(scan['lo'], 0.02),
+      scanHi: _d(scan['hi'], 0.97),
+      scanSaturation: _d(scan['saturation'], 1),
+      scanSharpen: _d(scan['sharpen']),
+      halation: h == null
+          ? null
+          : HalationParams(
+              thresholdStops: _d(h['thresholdStops'], 2.5),
+              radiusMm: _d(h['radiusMm'], 0.2),
+              strength: _d(h['strength'], 0.5),
+              weights: _dl(h['weights']),
+            ),
+    );
+  }
+
+  /// density of layer [k] (0 r, 1 g, 2 b) at relative log exposure [x]; past
+  /// the published ends the curve keeps its toe flat and its last slope halved
+  double density(int k, double x) {
+    final c = curves[k];
+    if (x <= c.first.$1) return c.first.$2;
+    if (x >= c.last.$1) {
+      final a = c[c.length - 2], b = c.last;
+      final slope = (b.$2 - a.$2) / (b.$1 - a.$1);
+      return b.$2 + slope * 0.5 * (x - b.$1);
+    }
+    var lo = 0, hi = c.length - 1;
+    while (hi - lo > 1) {
+      final m = (lo + hi) >> 1;
+      if (c[m].$1 <= x) {
+        lo = m;
+      } else {
+        hi = m;
+      }
+    }
+    final a = c[lo], b = c[hi];
+    return a.$2 + (b.$2 - a.$2) * (x - a.$1) / (b.$1 - a.$1);
+  }
+}
+
+class HalationParams {
+  const HalationParams({required this.thresholdStops, required this.radiusMm, required this.strength, required this.weights});
+  final double thresholdStops, radiusMm, strength;
+  final List<double> weights;
+}
+
+/// measured lens behaviour of a catalogue lens (optics.model)
+class LensModel {
+  const LensModel({required this.distortionPct, required this.vignetteEv, required this.clearStops, required this.caPx, required this.edgeSoft, required this.maxAperture});
+  final double distortionPct, vignetteEv, clearStops, caPx, edgeSoft, maxAperture;
 }
 
 class CameraProfile {
@@ -264,7 +377,13 @@ class CameraProfile {
     required this.jpegQuality,
     required this.video,
     required this.raw,
+    this.film,
+    this.lensModel,
   });
+
+  /// colour negative path (film.dart); null for the ten original profiles
+  final FilmParams? film;
+  final LensModel? lensModel;
 
   final String id, name, decade, technology;
   final int version;
@@ -349,11 +468,36 @@ class CameraProfile {
           : _d((j['jpeg'] as Map<String, dynamic>)['quality']).round(),
       video: j['video'] == null ? null : VideoParams.fromJson(j['video'] as Map<String, dynamic>),
       raw: j,
+      film: j['film'] == null ? null : FilmParams.fromJson(j['film'] as Map<String, dynamic>),
+      lensModel: _lensModel(j['optics'] as Map<String, dynamic>?),
+    );
+  }
+
+  static LensModel? _lensModel(Map<String, dynamic>? o) {
+    final m = o?['model'] as Map<String, dynamic>?;
+    if (m == null) return null;
+    return LensModel(
+      distortionPct: _d(m['distortionPct']),
+      vignetteEv: _d(m['vignetteEv']),
+      clearStops: _d(m['clearStops'], 1),
+      caPx: _d(m['caPx']),
+      edgeSoft: _d(m['edgeSoft']),
+      maxAperture: _d(o!['maxAperture'], _d(o['fNumber'], 2.8)),
     );
   }
 
   static CameraProfile parse(String json) => CameraProfile.fromJson(jsonDecode(json) as Map<String, dynamic>);
 }
+
+/// The configurations of the modular catalogue (colour negative path).
+const catalogConfigIds = [
+  'mf120-portra400',
+  'mf120-gold200',
+  'eos1v-portra800',
+  'om35sp-cinestill400d',
+  'om35sp-superia400',
+  'generic135-superia400',
+];
 
 /// The ten profiles, in the order the app shows them (decade order).
 const cameraIds = [

@@ -16,6 +16,7 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import 'exposure.dart';
+import 'film.dart';
 import 'profile.dart';
 
 class RenderOptions {
@@ -36,7 +37,10 @@ class RenderOptions {
 }
 
 class RenderResult {
-  RenderResult(this.image, this.exposure, this.size, {this.shakePx = 0});
+  RenderResult(this.image, this.exposure, this.size, {this.shakePx = 0, this.film});
+
+  /// what the colour negative path did (null for the original profiles)
+  final FilmTrace? film;
   final img.Image image;
   final ExposureResult exposure;
   final (int, int) size;
@@ -696,6 +700,12 @@ RenderResult renderPhoto(img.Image capture, CameraProfile p, RenderOptions o) {
   frame = fitLongEdge(frame, long, o.maxPixels);
   var s = toLinear(frame);
 
+  if (p.film != null) {
+    final shake = exposure.flash ? 0.0 : shakeBlurPx(p, exposure.shutterS, math.max(s.w, s.h));
+    final trace = developFilm(s, p, exposure, seed: o.seed, shakePx: shake);
+    return RenderResult(_to8bit(s), exposure, (s.w, s.h), shakePx: shake, film: trace);
+  }
+
   // exposure (linear light)
   final gain = math.pow(2, exposure.visibleStops).toDouble();
   if (gain != 1) {
@@ -733,15 +743,19 @@ RenderResult renderPhoto(img.Image capture, CameraProfile p, RenderOptions o) {
     unsharp(s, p.sharpenAmount, p.sharpenRadius * math.max(s.w, s.h) / 2000, edgeOnly: p.sharpenEdgeOnly);
   }
 
+  var out = _to8bit(s);
+  if (p.frame == 'sx70' && o.withFrame) out = sx70Frame(out);
+  return RenderResult(out, exposure, (s.w, s.h), shakePx: shakePx);
+}
+
+img.Image _to8bit(Buf s) {
   final bytes = Uint8List(s.n * 3);
   for (var i = 0, k = 0; i < s.n; i++, k += 3) {
     bytes[k] = (s.r[i] * 255 + 0.5).floor().clamp(0, 255);
     bytes[k + 1] = (s.g[i] * 255 + 0.5).floor().clamp(0, 255);
     bytes[k + 2] = (s.b[i] * 255 + 0.5).floor().clamp(0, 255);
   }
-  var out = img.Image.fromBytes(width: s.w, height: s.h, bytes: bytes.buffer, numChannels: 3);
-  if (p.frame == 'sx70' && o.withFrame) out = sx70Frame(out);
-  return RenderResult(out, exposure, (s.w, s.h), shakePx: shakePx);
+  return img.Image.fromBytes(width: s.w, height: s.h, bytes: bytes.buffer, numChannels: 3);
 }
 
 /// JPEG bytes of a result, at the camera's own quality for the digital ones

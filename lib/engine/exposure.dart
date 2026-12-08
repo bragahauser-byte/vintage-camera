@@ -131,14 +131,18 @@ ExposureResult exposeFor(CameraProfile p, SceneLight scene, {bool flash = false}
     final evMin = evFrom(ar.first, sr.last, meterIso);
     final target = scene.ev100.clamp(evMin, evMax);
     error = scene.ev100 - target;
-    // settings it would pick: open aperture first in low light, faster shutter in bright light
-    aperture = ar.first;
-    shutter = math.pow(2, -(target + log2(meterIso / 100) - log2(aperture * aperture))).toDouble();
-    if (shutter < sr.first) {
-      shutter = sr.first;
-      aperture = math.sqrt(shutter * math.pow(2, target + log2(meterIso / 100))).clamp(ar.first, ar.last).toDouble();
-    }
+    if (e.programStart != null && e.programEnd != null) {
+      (shutter, aperture) = _program(e, target + log2(meterIso / 100), sr, ar);
+    } else {
+      // settings it would pick: open aperture first in low light, faster shutter in bright light
+      aperture = ar.first;
+      shutter = math.pow(2, -(target + log2(meterIso / 100) - log2(aperture * aperture))).toDouble();
+      if (shutter < sr.first) {
+        shutter = sr.first;
+        aperture = math.sqrt(shutter * math.pow(2, target + log2(meterIso / 100))).clamp(ar.first, ar.last).toDouble();
+      }
     shutter = shutter.clamp(sr.first, sr.last).toDouble();
+    }
     // metering for one ISO with film of another (SX-70: 100 vs 160)
     if (e.calibratedIso != null) error += log2(filmIso / e.calibratedIso!);
     error += e.wheelDefaultStops;
@@ -162,6 +166,24 @@ ExposureResult exposeFor(CameraProfile p, SceneLight scene, {bool flash = false}
     flash: false,
     note: note,
   );
+}
+
+/// A program line from (N₀, t₀) to (N₁, t₁): the exposure value [ev] (at the
+/// film's ISO) is split between aperture and time in the same proportion as
+/// the line; below its start the time gets longer at full aperture, above its
+/// end the camera has no more to give (the caller clamps the EV first).
+(double, double) _program(ExposureParams e, double ev, List<double> sr, List<double> ar) {
+  final n0 = e.programStart![0], t0 = e.programStart![1];
+  final n1 = e.programEnd![0], t1 = e.programEnd![1];
+  final ev0 = log2(n0 * n0 / t0), ev1 = log2(n1 * n1 / t1);
+  if (ev <= ev0) {
+    final t = (n0 * n0 / math.pow(2, ev)).clamp(sr.first, sr.last).toDouble();
+    return (t, n0);
+  }
+  final k = ((ev - ev0) / (ev1 - ev0)).clamp(0.0, 1.0);
+  final n = math.pow(2, log2(n0) + k * (log2(n1) - log2(n0))).toDouble().clamp(ar.first, ar.last).toDouble();
+  final t = (n * n / math.pow(2, ev)).clamp(sr.first, sr.last).toDouble();
+  return (t, n);
 }
 
 /// (visible stops, grain boost) for an exposure error on this film
