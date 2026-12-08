@@ -157,7 +157,7 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
   - um `cameras.json`, gerado a partir das tabelas de especificação das fichas de pesquisa, de modo que a página não afirma nada que a pesquisa não sustente;
   - as amostras.
 - **Motor no navegador:** `dart compile js -O2 -o dist/site/engine.js tool/web_engine/main.dart` (cerca de 590 KB). `site/worker.js` roda o motor fora da linha principal: `vcRender` revela, `vcScene` lê a luz do EXIF e `vcExpose` dá a exposição para o preview.
-- **Tipografia:** Alegreya e Alegreya Sans, sob a SIL Open Font License 1.1, em `site/fonts/` com as licenças.
+- **Tipografia:** PP Pangram Sans (Pangram Pangram Foundry), em `site/fonts/`, usada num projeto pessoal sem fins lucrativos.
 - **Publicação:** o workflow `.github/workflows/deploy-pages.yml` publica no GitHub Pages a cada mudança relevante na `main`. Só o artefato de `dist/site` é publicado.
 - **Fotos das cenas 01 a 06:** Carol M. Highsmith, Biblioteca do Congresso dos EUA, em **domínio público**, via Wikimedia Commons (LCCN 2013630348, 2011633904, 2011634607, 2011631571). Estão em `site/samples/` só para a prévia e **não** fazem parte do app.
 - **Cena 07:** a carta é desenhada pelo script de amostras.

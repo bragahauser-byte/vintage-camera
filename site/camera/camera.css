@@ -1,12 +1,11 @@
 /* Vintage Camera — câmera.
    The capture screen follows the app's own references (references/camera-ui):
    black viewfinder, charcoal capsules, round buttons, one yellow for what is
-   on. Around it (entrance, gallery, editor) the shared art direction:
-   graphite surfaces observed on belinatti.com, Alegreya and Alegreya Sans. */
-@font-face { font-family: "Alegreya"; src: url("../fonts/Alegreya.ttf") format("truetype"); font-weight: 400 900; font-display: swap; }
-@font-face { font-family: "Alegreya Sans"; src: url("../fonts/AlegreyaSans-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Alegreya Sans"; src: url("../fonts/AlegreyaSans-Medium.ttf") format("truetype"); font-weight: 500 600; font-display: swap; }
-@font-face { font-family: "Alegreya Sans"; src: url("../fonts/AlegreyaSans-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+   on. Around it (entrance, gallery, editor):
+   the dark mode of portorocha.com around it, PP Pangram Sans. */
+@font-face { font-family: "PP Pangram Sans"; src: url("../fonts/PPPangramSans-Light.otf") format("opentype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "PP Pangram Sans"; src: url("../fonts/PPPangramSans-Medium.otf") format("opentype"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "PP Pangram Sans"; src: url("../fonts/PPPangramSans-Semibold.otf") format("opentype"); font-weight: 600 700; font-display: swap; }
 
 :root {
   --black: #000;
@@ -18,16 +17,18 @@
   --red: #ff3b30;
   --white: #fff;
   --muted: #8e8e93;
-  /* shared, observed on belinatti.com */
-  --bg: #151718;
-  --line: #2c2e2f;
-  --glass: rgba(34, 37, 37, 0.85);
-  --glass-border: rgba(255, 255, 255, 0.06);
-  --media: #222525;
-  --soft: #c6c6c6;
+
+  /* outside the viewfinder: the dark mode of portorocha.com: black, cards
+     #1a1a1a with a 10 px radius, text #e2e6e3 and the same at 50% */
+  --bg: #000;
+  --line: rgba(226, 230, 227, 0.1);
+  --glass: #1a1a1a;
+  --glass-border: rgba(226, 230, 227, 0.06);
+  --media: #111;
+  --soft: rgba(226, 230, 227, 0.5);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --serif: "Alegreya", Georgia, serif;
-  --sans: "Alegreya Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "PP Pangram Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "PP Pangram Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
@@ -46,32 +47,33 @@ svg.fill { fill: currentColor; stroke: none; }
 /* ── shared buttons (gate, sheets) ─────────────────────────────────────── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 40px;
-  font-weight: 600; font-size: 16px; text-decoration: none; color: var(--white); white-space: nowrap;
-  background: linear-gradient(#2c2f2f, #222525); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--glass-border), 0 2px 8px rgba(0, 0, 0, 0.35);
-  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), opacity 0.2s;
+  font-weight: 500; font-size: 16px; text-decoration: none; color: var(--white); white-space: nowrap;
+  background: rgba(225, 229, 226, 0.1); transition: background 0.2s var(--ease), opacity 0.2s;
 }
-.btn:active { transform: translateY(1px) scale(0.985); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4); }
+.btn:hover { background: rgba(225, 229, 226, 0.16); }
+.btn:active { background: rgba(225, 229, 226, 0.22); }
 .btn:disabled { opacity: 0.4; }
-.btn.primary { color: #111; background: linear-gradient(#ffe24d, var(--yellow)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 18px rgba(0, 0, 0, 0.4); }
+.btn.primary { color: #000; background: var(--yellow); }
+.btn.primary:hover { background: #ffe14a; }
 .btn.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
 .btn.small { min-height: 40px; padding: 0 16px; font-size: 15px; }
 .btn.wide { width: 100%; }
-.btn.danger { color: #fff; background: linear-gradient(#ff5a4f, var(--red)); }
+.btn.danger { color: #fff; background: var(--red); }
 .danger-text { color: #ff8a80; }
 
 /* ── gate ──────────────────────────────────────────────────────────────── */
 .gate { position: fixed; inset: 0; display: grid; align-items: end; padding: calc(var(--sat) + 20px) clamp(20px, 5vw, 64px) calc(var(--sab) + 40px);
-  background: radial-gradient(70vw 60vh at 80% 10%, rgba(255, 214, 10, 0.06), transparent 70%), var(--bg); overflow-y: auto; }
+  background: var(--bg); overflow-y: auto; }
 .gate-back { position: absolute; top: calc(var(--sat) + 22px); left: clamp(20px, 5vw, 64px); color: var(--soft); text-decoration: none; font-size: 15px; }
 .gate-body { max-width: 760px; position: relative; z-index: 1; }
 /* the same scene through the ten cameras, from the engine's sample renders */
 .gate-strip { position: absolute; top: calc(var(--sat) + 72px); right: clamp(20px, 5vw, 64px); width: min(46vw, 620px); display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .gate-strip figure { margin: 0; }
 .gate-strip img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; background: var(--media); }
-.gate-strip figcaption { margin-top: 6px; font: 11px var(--mono); letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gate-strip figcaption { margin-top: 8px; font: 12px var(--sans); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) { .gate-strip { position: static; width: 100%; grid-template-columns: repeat(5, 1fr); margin: 8px 0 28px; } .gate-strip figure:nth-child(n + 6) { display: none; } .gate { align-items: start; padding-top: calc(var(--sat) + 64px); } }
-.eyebrow { font: 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
-.gate h1 { font: 500 clamp(48px, 9vw, 112px)/0.92 var(--serif); letter-spacing: -0.02em; margin: 0; }
+.eyebrow { font: 14px var(--sans); color: var(--soft); margin: 0 0 16px; }
+.gate h1 { font: 300 clamp(44px, 7.5vw, 104px)/0.95 var(--serif); letter-spacing: -0.03em; margin: 0; }
 .gate-text { color: var(--soft); font-size: 19px; max-width: 32em; margin: 24px 0 28px; }
 .gate-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .gate-status { min-height: 1.4em; margin: 20px 0 0; color: #ffd79a; max-width: 36em; }
