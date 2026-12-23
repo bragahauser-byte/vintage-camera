@@ -26,7 +26,7 @@ O site é só a câmera: a entrada com Abrir a câmera, Revelar uma foto existen
 | Motor de processamento de imagem (Dart puro, roda em isolate) | implementado e testado |
 | Folha de contato das dez câmeras em sete cenas de teste | gerada e inspecionada |
 | **Câmera web**: visor com preview ao vivo das dez câmeras, captura, Video8, importação, galeria | **publicada** (`site/`) |
-| **Poster Studio**: grade modular, 27 composições para 1 a 7 fotos, tipografia, exportação e projetos salvos | **publicado** (`site/poster*.js`), ver [`docs/poster-studio.md`](docs/poster-studio.md) |
+| **Poster Studio**: grade modular, 27 composições para 1 a 7 fotos, borda de foto revelada, tipografia, exportação e projetos salvos | **publicado** (`site/poster*.js`), ver [`docs/poster-studio.md`](docs/poster-studio.md) |
 | Site editorial (GitHub Pages): coleção, fichas, galeria comparativa | publicado |
 | App Flutter: interface (visor, grade, foco, zoom, painéis, seleção de câmera) | **não implementada**: `lib/main.dart` ainda é o app inicial do Flutter |
 | App Flutter: captura, preview por shader, importação, galeria, Video8 | **não implementados** (a versão web já faz isso no navegador) |

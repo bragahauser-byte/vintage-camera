@@ -2,8 +2,9 @@
 // file go through this same code, in the same units (pixels of the export), so
 // what is on screen is what is saved. Guides, handles and empty frames are not
 // drawn here: they live in the page, over the canvas.
-import { geometry, imageFrame, textColumn, cropRects, luminance, inkOn, inkOnPhoto } from "./poster-core.js"
+import { geometry, imageFrame, textColumn, luminance, inkOn, inkOnPhoto } from "./poster-core.js"
 import { cssFont } from "./poster-fonts.js"
+import { placePhoto, contours, PAPER } from "./poster-print.js"
 
 const segments = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("pt-BR", { granularity: "grapheme" }) : null
 const glyphs = (s) => (segments ? [...segments.segment(s)].map((x) => x.segment) : [...s])
@@ -69,7 +70,11 @@ export function groundUnder(board, geo, index, box, photoOf) {
     if (l.type !== "image" || l.hidden || !l.asset) continue
     const p = photoOf(l.asset)
     if (!p?.tone) continue
-    const r = cropRects({ w: p.w, h: p.h }, imageFrame(geo, l), l.crop)
+    const { shot: r, paper: sheet } = placePhoto(p, imageFrame(geo, l), l)
+    if (sheet) {
+      const w = Math.min(box.x + box.w, sheet.x + sheet.w) - Math.max(box.x, sheet.x), h = Math.min(box.y + box.h, sheet.y + sheet.h) - Math.max(box.y, sheet.y)
+      if (w > 0 && h > 0) { const k = (w * h) / area; ground = ground * (1 - k) + luminance(PAPER.mean) * k; photo *= 1 - k }
+    }
     const x0 = Math.max(box.x, r.dx), x1 = Math.min(box.x + box.w, r.dx + r.dw)
     const y0 = Math.max(box.y, r.dy), y1 = Math.min(box.y + box.h, r.dy + r.dh)
     if (x1 <= x0 || y1 <= y0) continue
@@ -120,10 +125,67 @@ function drawFine(ctx, src, sx, sy, sw, sh, dx, dy, dw, dh) {
   ctx.drawImage(cur, x, y, w, h, dx, dy, dw, dh)
 }
 
+// The edge of a print depends only on its size and seed, so a print that only
+// moves, or does not change at all, is not worked out again.
+const edges = new Map()
+function edgeOf(p) {
+  const at = (v) => v.toFixed(2)
+  const { edge, shot, paper } = p
+  const key = [p.print.preset, p.print.seed, p.unit, paper.w, paper.h, edge.x - paper.x, shot.dx - paper.x, shot.dw].map((v) => (typeof v === "number" ? at(v) : v)).join()
+  let e = edges.get(key)
+  if (!e) {
+    const x = paper.x, y = paper.y
+    const c = contours({ ...p, edge: { ...edge, x: edge.x - x, y: edge.y - y }, shot: { ...shot, dx: shot.dx - x, dy: shot.dy - y } })
+    const path = (points, into = new Path2D(), close = true) => { points.forEach(([a, b], i) => (i ? into.lineTo(a, b) : into.moveTo(a, b))); if (close) into.closePath(); return into }
+    const light = new Path2D()
+    for (const side of c.light) path(side, light, false)
+    e = { outer: path(c.outer), ring: path(c.inner, path(c.outer)), inner: path(c.inner), light }
+    if (edges.size > 60) edges.delete(edges.keys().next().value)
+  } else edges.delete(key)
+  edges.set(key, e)
+  return e
+}
+/** paper, the light that leaked on it, and the black of the film */
+function drawPaper(ctx, p, e) {
+  const { w, h } = p.paper, u = p.unit
+  const tone = ctx.createLinearGradient(0, 0, w, h)
+  tone.addColorStop(0, PAPER.light)
+  tone.addColorStop(1, PAPER.dark)
+  ctx.fillStyle = tone
+  const r = u * 0.0025
+  ctx.beginPath()
+  ctx.moveTo(r, 0)
+  ctx.arcTo(w, 0, w, h, r)
+  ctx.arcTo(w, h, 0, h, r)
+  ctx.arcTo(0, h, 0, 0, r)
+  ctx.arcTo(0, 0, w, 0, r)
+  ctx.closePath()
+  ctx.fill()
+  // the cut of the paper: what separates it from a white poster
+  ctx.save()
+  ctx.clip()
+  ctx.strokeStyle = PAPER.edge
+  ctx.lineWidth = 2
+  ctx.stroke()
+  ctx.strokeStyle = PAPER.amber
+  ctx.lineJoin = "round"
+  for (const [line, width, alpha] of [[e.light, 0.017, 0.1], [e.light, 0.012, 0.16], [e.light, 0.0075, 0.24], [e.outer, 0.0075, 0.14], [e.outer, 0.004, 0.42]]) {
+    ctx.lineWidth = width * u
+    ctx.globalAlpha = alpha
+    ctx.stroke(line)
+  }
+  ctx.restore()
+  ctx.fillStyle = PAPER.black
+  ctx.fill(e.outer)
+}
+
 function drawImageLayer(ctx, geo, layer, photo, fine) {
   if (!photo) return
-  const r = cropRects({ w: photo.w, h: photo.h }, imageFrame(geo, layer), layer.crop)
+  const p = placePhoto(photo, imageFrame(geo, layer), layer), r = p.shot
   if (r.dw <= 0 || r.dh <= 0) return
+  const e = p.paper && edgeOf(p)
+  const onPaper = (draw) => { ctx.save(); ctx.translate(p.paper.x, p.paper.y); draw(); ctx.restore() }
+  if (e) onPaper(() => drawPaper(ctx, p, e))
   // photo.source may be a smaller copy of the photo: same picture, fewer pixels
   const kx = photo.source.width / photo.w, ky = photo.source.height / photo.h
   if (fine) drawFine(ctx, photo.source, r.sx * kx, r.sy * ky, r.sw * kx, r.sh * ky, r.dx, r.dy, r.dw, r.dh)
@@ -131,6 +193,14 @@ function drawImageLayer(ctx, geo, layer, photo, fine) {
     ctx.imageSmoothingQuality = "high"
     ctx.drawImage(photo.source, r.sx * kx, r.sy * ky, r.sw * kx, r.sh * ky, r.dx, r.dy, r.dw, r.dh)
   }
+  // the hole of the carrier goes over the photo: its edge is not a ruler either
+  if (e) onPaper(() => {
+    ctx.fillStyle = ctx.strokeStyle = PAPER.black
+    ctx.fill(e.ring, "evenodd")
+    ctx.globalAlpha = 0.4
+    ctx.lineWidth = p.unit * 0.002
+    ctx.stroke(e.inner)
+  })
 }
 export function inkOf(board, geo, index, box, photoOf) {
   const l = board.layers[index]

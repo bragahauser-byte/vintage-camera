@@ -8,7 +8,8 @@
 // state, the gestures and the panels.
 import * as C from "./poster-core.js"
 import { loadFonts, FAMILIES, WEIGHT_NAMES, weightsOf, faceOf, cssFamily, describe } from "./poster-fonts.js"
-import { drawBoard, exportBoard, layoutText, groundUnder, toneOf } from "./poster-render.js"
+import { drawBoard, exportBoard, layoutText, groundUnder, inkOf, toneOf } from "./poster-render.js"
+import { PRINTS, printOf, newPrint, photoWindow } from "./poster-print.js"
 import * as db from "./poster-store.js"
 
 const el = (tag, attrs = {}, ...kids) => {
@@ -732,7 +733,7 @@ export function createPoster(app) {
     const { l, from } = drag
     if (drag.kind === "crop") {
       const a = assets.get(l.asset)
-      l.crop = C.panCrop(a, drag.frame, from.crop, dx, dy)
+      l.crop = C.panCrop(a, photoWindow(drag.frame, l), from.crop, dx, dy)
       return draw()
     }
     const free = !project.view.snap || e.altKey
@@ -864,7 +865,34 @@ export function createPoster(app) {
   }
   const reorder = (id, d) => change((b) => { const i = b.layers.findIndex((l) => l.id === id), j = i + d; if (j < 0 || j >= b.layers.length) return; [b.layers[i], b.layers[j]] = [b.layers[j], b.layers[i]] })
   /** swaps two photos between their frames */
-  const swap = (d) => change(() => { const list = images(), i = list.findIndex((l) => l.id === sel), o = list[i + d]; if (!o) return; const a = list[i]; [a.asset, o.asset] = [o.asset, a.asset]; [a.crop, o.crop] = [o.crop, a.crop]; sel = o.id })
+  const swap = (d) => change(() => { const list = images(), i = list.findIndex((l) => l.id === sel), o = list[i + d]; if (!o) return; const a = list[i]; [a.asset, o.asset] = [o.asset, a.asset]; [a.crop, o.crop] = [o.crop, a.crop]; [a.print, o.print] = [o.print, a.print]; sel = o.id })
+
+  // ── photographic treatment ────────────────────────────────────────────────
+  // Only a property of the layer: the photo itself is never touched.
+  const setPrint = (l, preset) => { if (preset) l.print = { ...(l.print ?? newPrint(l.id)), preset }; else delete l.print }
+  const printAll = (preset) => change((b) => { for (const l of b.layers) if (l.type === "image" && !l.locked) setPrint(l, preset) })
+  function treatment(l) {
+    const all = images().filter((x) => !x.locked), cur = l && printOf(l)?.preset
+    const last = images().map(printOf).filter(Boolean).at(-1)?.preset
+    const every = all.length > 0 && all.every((x) => printOf(x) && (!cur || printOf(x).preset === cur))
+    return group("Tratamento fotográfico",
+      l ? seg("Tratamento fotográfico", [["", "Original"], ["print", "Foto revelada"]], cur ? "print" : "", (v) => change(() => setPrint(l, v ? cur ?? last ?? "standard" : null))) : null,
+      cur ? el("div", { class: "p-field" }, el("span", {}, "Contorno do negativo"), seg("Contorno do negativo", Object.entries(PRINTS).map(([k, p]) => [k, p.name]), cur, (v) => change(() => setPrint(l, v)))) : null,
+      !l || all.length > 1 ? row(
+        link("Revelar todas as fotos", () => { printAll(cur ?? last ?? "standard"); toast("Todas as fotos ganharam a borda de foto revelada. Desfazer volta.", 2400) }, { disabled: every || !all.length }),
+        link("Todas ao original", () => printAll(null), { disabled: !all.some(printOf) })) : null)
+  }
+
+  // ── background ────────────────────────────────────────────────────────────
+  const inks = (b) => new Map(b.layers.flatMap((l, i) => (l.type === "text" && !l.hidden && l.text ? [[l, inkOf(b, geo, i, layoutText(scratch, l, geo).box, photoOf)]] : [])))
+  /** only the paper changes. Words in automatic ink would turn over with it, so
+   *  they keep the colour they had: changing it is up to the person */
+  function setGround(b, hex) {
+    const before = inks(b)
+    b.bg = hex
+    for (const [l, ink] of inks(b)) if (ink !== before.get(l)) l.color = before.get(l)
+  }
+  const lostWords = (b) => b.layers.filter((l, i) => l.type === "text" && !l.hidden && !l.locked && l.text && l.color !== "auto" && C.contrast(C.luminance(l.color), groundUnder(b, geo, i, layoutText(scratch, l, geo).box, photoOf).l) < 1.6)
 
   document.addEventListener("keydown", (e) => {
     if (root.hidden || !project || editor.hidden || dialog.open) return
@@ -904,7 +932,7 @@ export function createPoster(app) {
     iconBtn("minus", `Diminuir: ${label}`, () => on(value - 1), { disabled: value <= min }), el("output", {}, `${value}${unit}`), iconBtn("plus", `Aumentar: ${label}`, () => on(value + 1), { disabled: value >= max }))
   const check = (label, on, fn) => el("label", { class: "p-check" }, el("input", { type: "checkbox", checked: on, on: { change: (e) => fn(e.target.checked) } }), el("span", {}, label))
   function swatches(label, list, cur, on) {
-    const custom = cur !== "auto" && !list.some(([c]) => c === cur)
+    const custom = cur && cur !== "auto" && !list.some(([c]) => c === cur)
     const pick = el("input", { type: "color", value: custom ? cur : "#888888", "aria-label": `${label}: outra cor`, on: { input: (e) => on(e.target.value.toUpperCase(), true), change: () => commit("color") } })
     return el("div", { class: "p-swatches", role: "group", "aria-label": label },
       list.map(([c, n]) => el("button", { type: "button", class: `p-sw${c === "auto" ? " auto" : ""}`, style: c === "auto" ? null : `--c:${c}`, "aria-pressed": String(c === cur), "aria-label": n, title: n, on: { click: () => on(c) } }, c === "auto" ? "A" : null)),
@@ -938,7 +966,10 @@ export function createPoster(app) {
           feed ? seg("Proporção do Feed", [["feed", "4:5"], ["feed34", "3:4"]], f, setFormat) : null,
           note(`${geo.W} × ${geo.H} px. Cada formato tem a sua própria composição: mexer em um não muda o outro.`),
           others.length ? link(`Refazer a partir do ${label(others[0])}`, () => { project.boards[f] = derive(project.boards[others[0]], f); sel = null; commit(); toast(`Recomposto a partir do ${label(others[0])}. Desfazer volta.`) }) : null),
-        group("Fundo", swatches("Cor do fundo", C.PAPERS, b.bg, (c, live) => { b.bg = c; if (live) draw(); else commit() })),
+        group("Fundo",
+          el("div", { class: "p-bases", role: "group", "aria-label": "Fundo" }, C.BASES.map(([c, n]) => el("button", { type: "button", "aria-pressed": String(b.bg === c), on: { click: () => change((k) => setGround(k, c)) } }, el("i", { style: `--c:${c}` }), n))),
+          lostWords(b).length ? el("div", {}, note("Há texto quase da cor do fundo. As cores do pôster não mudam sozinhas."), link("Ajustar a cor dos textos", () => change((k) => { for (const l of lostWords(k)) l.color = "auto" }))) : null,
+          el("div", { class: "p-field" }, el("span", {}, "Outras cores"), swatches("Outras cores de fundo", C.PAPERS, C.BASES.some(([c]) => c === b.bg) ? null : b.bg, (c, live) => { setGround(b, c); if (live) draw(); else commit() }))),
         group("Guias", check(f === "story" ? "Áreas que o Instagram cobre" : "Recorte da grade do perfil", project.view.safe, (v) => { project.view.safe = v; queueSave(); renderGuides(); draw() }),
           note(f === "story" ? "Aproximado: 250 px em cima e embaixo. É só um guia e nunca sai na imagem." : f === "feed" ? "O perfil mostra os posts em 3:4 e corta um pouco dos lados. É só um guia." : "Em 3:4 o perfil mostra o post inteiro.")),
         group("Projeto", el("label", { class: "p-field" }, el("span", {}, "Nome"), el("input", { type: "text", value: project.name, maxlength: 80, on: { input: (e) => { project.name = e.target.value || "Pôster"; if (hist.push(state(), "name")) queueSave() } } })),
@@ -955,13 +986,13 @@ export function createPoster(app) {
       const out = [group(`Fotos, ${list.filter((x) => x.asset).length} de ${C.MAX_PHOTOS}`, list.length ? strip : null,
         row(btn("Do aparelho", () => pickFiles(), "", { disabled: full }), btn("Da galeria", () => pickGallery(), "", { disabled: full })),
         full ? note("Sete fotos é o máximo de um pôster. Remova ou substitua uma para trocar.") : null)]
-      if (!l) return [...out, list.length ? note("Toque em uma foto para enquadrar, mover ou trocar.") : null]
+      if (!l) return [...out, list.length ? note("Toque em uma foto para enquadrar, mover ou trocar.") : null, list.length ? treatment(null) : null]
       const i = list.indexOf(l)
       out.push(group(nameOf(l),
         row(btn(l.asset ? "Substituir" : "Do aparelho", () => pickFiles(l.id)), btn(l.asset ? "Pela galeria" : "Da galeria", () => pickGallery(l.id))),
         row(link("Trocar com a anterior", () => swap(-1), { disabled: i === 0 }), link("Trocar com a próxima", () => swap(1), { disabled: i === list.length - 1 }))))
       if (l.locked) return [...out, note("Camada travada. Destrave em Camadas para mexer.")]
-      if (l.asset) out.push(group("Enquadramento",
+      if (l.asset) out.push(treatment(l), group("Enquadramento",
         seg("Encaixe", [["fill", "Preencher"], ["fit", "Foto inteira"]], l.crop.fit, (v) => change(() => { l.crop.fit = v; l.crop.zoom = 1 })),
         check("Arrastar a foto dentro do quadro", crop, (v) => { setCrop(v); if (v && !wide.matches) art.focus() }),
         slider("Zoom", { min: 1, max: 5, step: 0.01, value: l.crop.zoom, text: pct, key: "zoom", live: (v) => { l.crop.zoom = v } }),
@@ -1095,7 +1126,7 @@ export function createPoster(app) {
       for (const l of b.layers) {
         l.hidden = l.locked = false
         l.free = null
-        if (l.type === "image") l.crop = { fit: "fill", zoom: 1, x: 0.5, y: 0.5 }
+        if (l.type === "image") { l.crop = { fit: "fill", zoom: 1, x: 0.5, y: 0.5 }; delete l.print }
         else { const r = C.ROLES[l.role]; Object.assign(l, { size: r.size, weight: r.weight, lh: r.lh, ls: r.ls, align: "left", color: "auto", auto: l.role === "title", cell: l.cell ?? { c: 0, cs: 1, k: "top", i: 0 } }) }
       }
       b.layout = null

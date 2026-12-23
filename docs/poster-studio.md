@@ -10,11 +10,12 @@ O caminho é sempre o mesmo: escolher as fotos → escolher a composição → a
 |---|---|
 | `site/poster-core.js` | as regras, sem interface: formatos, grade, encaixe, composições, recorte, desfazer |
 | `site/poster-render.js` | o desenho. A prévia e o arquivo exportado passam pelo mesmo código |
+| `site/poster-print.js` | a foto revelada: papel, contorno do negativo e medidas |
 | `site/poster-fonts.js` | as cinco famílias, as cópias instaladas e as alternativas livres |
 | `site/poster-store.js` | projetos e fotos no IndexedDB |
 | `site/poster-heic.js` | conversão de HEIC, num worker |
 | `site/poster.js`, `site/poster.css` | estado, gestos, painéis e aparência |
-| `test/site/poster_core.test.mjs` | testes das regras: `node --test "test/site/*.test.mjs"` |
+| `test/site/poster_core.test.mjs`, `poster_print.test.mjs` | testes das regras: `node --test "test/site/*.test.mjs"` |
 
 `camera.js` só carrega o editor quando ele é aberto, então a câmera não fica mais pesada.
 
@@ -64,6 +65,30 @@ O título cresce até preencher o espaço que a composição reserva, até a pes
 - O editor trabalha com uma cópia de até 1600 px. A exportação lê a foto inteira de novo, uma de cada vez.
 - **HEIC:** o Safari abre direto. Nos outros, a [libheif](https://github.com/catdad-experiments/libheif-js) (LGPL-3.0, `site/vendor/libheif/`) converte dentro do navegador, e só é baixada quando alguém escolhe um HEIC.
 - Nada é enviado a servidor nenhum.
+
+## Foto revelada
+
+Em Fotos, "Tratamento fotográfico" tem duas opções por foto: **Original** e **Foto revelada**. A segunda mostra a foto como uma cópia ampliada em papel, com a borda do negativo aparecendo. "Revelar todas as fotos" e "Todas ao original" valem para o pôster inteiro.
+
+As medidas vieram de oito cópias de referência, em porcentagem do lado menor:
+
+| Camada | Referências | Padrão do app |
+|---|---|---|
+| Papel | margem de 2 a 4%; cor entre `#EBECE8` e `#FAF9F6` | 2,5 a 3,1%, diferente em cada lado; `#F6F4EF` a `#F0EEE7` |
+| Contorno preto | 0,4 a 1,2% num lado comprido, 1,2 a 1,4% no outro, 1 a 3,7% nos curtos | 0,65 / 1,35 / 1,65 / 1,25% |
+| Luz vazada | fio âmbar entre o preto e o papel, mais forte nos lados curtos | igual |
+
+- A irregularidade fica quase toda nos lados curtos: um degrau entre 30% e 70% da largura, como o de um porta-negativo limado à mão. Os lados compridos são quase retos.
+- Uma cópia deitada é a cópia em pé girada um quarto de volta.
+- **Fino** e **Marcado** só mudam a espessura do preto. São os extremos das referências.
+- Cada foto tem a sua borda, calculada a partir do id da camada. Ela é sempre a mesma: não muda ao mover, desligar e religar, ou reabrir.
+- O papel ocupa exatamente o quadro da grade. Com "Foto inteira", ele acompanha a forma da foto, dentro do quadro.
+- No projeto, isso é só `print: {preset, seed}` na camada. Sem esse campo, a foto é desenhada como sempre foi. A imagem original não é lida nem gravada de outro jeito.
+- Não há textura nem imagem de moldura: o contorno é vetorial, e o tamanho final não perde definição.
+
+## Fundo
+
+Branco (`#FFFFFF`) e Preto (`#000000`) são as opções principais; as outras cores ficam logo abaixo. Trocar o fundo só troca o fundo. Um texto na cor "Automática" que viraria junto fica com a cor que tinha, e se ele sumir no fundo novo o painel oferece "Ajustar a cor dos textos".
 
 ## Onde fica salvo
 

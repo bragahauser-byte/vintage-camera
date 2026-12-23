@@ -25,7 +25,8 @@ export const FORMATS = {
 export const defaultGrid = (format) => ({ cols: 4, rows: FORMATS[format].rows, margin: 48, gutter: 24, baseline: 24 })
 export const GRID_LIMITS = { rows: [4, 12], margin: [0, 120], gutter: [0, 60], baseline: [12, 48] }
 
-export const PAPERS = [["#FFFFFF", "Branco"], ["#F4F0E6", "Off-white"], ["#D9D9D6", "Cinza"], ["#111111", "Preto"], ["#E2231A", "Vermelho"], ["#1546A0", "Azul"], ["#F7C600", "Amarelo"]]
+export const BASES = [["#FFFFFF", "Branco"], ["#000000", "Preto"]]
+export const PAPERS = [["#F4F0E6", "Off-white"], ["#D9D9D6", "Cinza"], ["#111111", "Grafite"], ["#E2231A", "Vermelho"], ["#1546A0", "Azul"], ["#F7C600", "Amarelo"]]
 export const INKS = [["#111111", "Preto"], ["#FFFFFF", "Branco"], ["#6F6F6B", "Cinza"], ["#E2231A", "Vermelho"], ["#1546A0", "Azul"], ["#F7C600", "Amarelo"]]
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -315,6 +316,7 @@ export function luminance(hex) {
   const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
   return 0.2126 * f((n >> 16) & 255) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255)
 }
+export const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 /** black or white, whichever reads better on a ground of luminance l */
 export const inkOn = (l) => ((l + 0.05) / 0.055 > 1.05 / (l + 0.05) ? "#111111" : "#FFFFFF")
 /** over a photo white holds longer: shadows and detail eat black letters. It

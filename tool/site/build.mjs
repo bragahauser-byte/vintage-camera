@@ -92,9 +92,10 @@ stamp("camera.js", [
   ['fetch("catalog.json")', `fetch("catalog.json${v}")`],
 ])
 stamp("poster.js", [
-  ...["core", "fonts", "render", "store"].map((m) => [`from "./poster-${m}.js"`, `from "./poster-${m}.js${v}"`]),
+  ...["core", "fonts", "print", "render", "store"].map((m) => [`from "./poster-${m}.js"`, `from "./poster-${m}.js${v}"`]),
   ['new Worker("poster-heic.js")', `new Worker("poster-heic.js${v}")`],
 ])
-stamp("poster-render.js", ["core", "fonts"].map((m) => [`from "./poster-${m}.js"`, `from "./poster-${m}.js${v}"`]))
+stamp("poster-render.js", ["core", "fonts", "print"].map((m) => [`from "./poster-${m}.js"`, `from "./poster-${m}.js${v}"`]))
+stamp("poster-print.js", [['from "./poster-core.js"', `from "./poster-core.js${v}"`]])
 stamp("worker.js", [['importScripts("engine.js")', `importScripts("engine.js${v}")`]])
 console.log(`site → ${out} (${cameras.length} câmeras e configurações, versão ${version})`)

@@ -119,7 +119,7 @@ test("the free block does not touch what is there", () => {
 })
 
 test("automatic ink reads on any paper", () => {
-  for (const [hex] of C.PAPERS) {
+  for (const [hex] of [...C.BASES, ...C.PAPERS]) {
     const l = C.luminance(hex), i = C.luminance(C.inkOn(l))
     assert.ok((Math.max(l, i) + 0.05) / (Math.min(l, i) + 0.05) >= 4.5, hex)
   }
