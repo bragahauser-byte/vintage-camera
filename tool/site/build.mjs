@@ -82,13 +82,19 @@ const stamp = (file, pairs) => {
   writeFileSync(join(out, file), t)
 }
 const v = `?v=${version}`
-stamp("index.html", [['href="tokens.css"', `href="tokens.css${v}"`], ['href="camera.css"', `href="camera.css${v}"`], ['src="camera.js"', `src="camera.js${v}"`], ['href="manifest.webmanifest"', `href="manifest.webmanifest${v}"`], ['href="favicon.ico"', `href="favicon.ico${v}"`]])
+stamp("index.html", [['href="tokens.css"', `href="tokens.css${v}"`], ['href="camera.css"', `href="camera.css${v}"`], ['href="poster.css"', `href="poster.css${v}"`], ['src="camera.js"', `src="camera.js${v}"`], ['href="manifest.webmanifest"', `href="manifest.webmanifest${v}"`], ['href="favicon.ico"', `href="favicon.ico${v}"`]])
 stamp("camera.js", [
   ...["look", "store", "home", "glass", "compose"].map((m) => [`from "./${m}.js"`, `from "./${m}.js${v}"`]),
+  ['import("./poster.js")', `import("./poster.js${v}")`],
   ['new Worker("worker.js")', `new Worker("worker.js${v}")`],
   ["fetch(`profiles/${id}.json`)", "fetch(`profiles/${id}.json" + v + "`)"],
   ['fetch("cameras.json")', `fetch("cameras.json${v}")`],
   ['fetch("catalog.json")', `fetch("catalog.json${v}")`],
 ])
+stamp("poster.js", [
+  ...["core", "fonts", "render", "store"].map((m) => [`from "./poster-${m}.js"`, `from "./poster-${m}.js${v}"`]),
+  ['new Worker("poster-heic.js")', `new Worker("poster-heic.js${v}")`],
+])
+stamp("poster-render.js", ["core", "fonts"].map((m) => [`from "./poster-${m}.js"`, `from "./poster-${m}.js${v}"`]))
 stamp("worker.js", [['importScripts("engine.js")', `importScripts("engine.js${v}")`]])
 console.log(`site → ${out} (${cameras.length} câmeras e configurações, versão ${version})`)

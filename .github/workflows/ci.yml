@@ -26,6 +26,8 @@ jobs:
         run: dart analyze --fatal-infos
       - name: Tests
         run: flutter test
+      - name: Poster Studio rules
+        run: node --test "test/site/*.test.mjs"
       - name: Profiles in sync with their source
         run: |
           node tool/research/build.mjs

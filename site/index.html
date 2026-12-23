@@ -15,6 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="camera.css">
+  <link rel="stylesheet" href="poster.css">
 </head>
 <body data-mode="photo">
   <!-- home: waves of colour, the title, the local time and the ways in. Permission is asked only after a tap. -->
@@ -29,6 +30,7 @@
       <nav class="home-nav" aria-label="Principal">
         <button class="btn primary" id="openCam">Câmera</button>
         <button class="btn clear" id="gateImport">Revelar</button>
+        <button class="btn clear" id="gatePoster">Poster Studio</button>
         <button class="btn clear" id="gateGallery">Galeria</button>
         <button class="btn clear" id="gateCollection">Coleção</button>
       </nav>
@@ -114,7 +116,7 @@
       <label class="btn small">Importar<input type="file" id="galImport" accept="image/*" hidden></label>
     </header>
     <div class="page">
-      <p class="sheet-note">Fica guardada só neste navegador. Baixe o que quiser manter.</p>
+      <div class="gal-bar"><p class="sheet-note">Fica guardada só neste navegador. Baixe o que quiser manter.</p><button class="btn small" id="galPoster">Criar um pôster</button></div>
       <div class="gal-grid grid" id="galGrid"></div>
       <p class="empty" id="galEmpty" hidden>Nenhuma foto ainda. Fotografe, grave com a Handycam ou importe uma foto.</p>
     </div>
@@ -166,11 +168,15 @@
         <div class="e-after" id="eAfter" hidden>
           <a class="btn primary" id="eSave" download>Baixar</a>
           <button class="btn" id="eToggle" aria-pressed="true">Antes e depois</button>
+          <button class="btn" id="ePoster">Criar um pôster</button>
           <button class="btn" id="eAgain">Ajustar e revelar de novo</button>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- Poster Studio: built by poster.js when it is opened -->
+  <section class="poster" id="poster" hidden aria-label="Poster Studio"></section>
 
   <div class="confirm" id="confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
     <div class="confirm-box card">

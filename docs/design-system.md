@@ -114,7 +114,7 @@ O azul e o cinza padrão da Apple passam no critério de 3:1 para componentes e 
 
 ## Tipo
 
-- **Família:** a fonte do sistema: `-apple-system` (SF Pro) em aparelhos Apple, Segoe UI Variable no Windows, Roboto no Android. Nenhum arquivo de fonte é publicado.
+- **Família:** a fonte do sistema: `-apple-system` (SF Pro) em aparelhos Apple, Segoe UI Variable no Windows, Roboto no Android. A interface não publica nenhum arquivo de fonte. As fontes dos pôsteres são outra coisa: ver [`poster-studio.md`](poster-studio.md).
 - **Peso:** Regular (400) em todos os controles, rótulos, menus e navegação. O peso 600 fica só nos títulos de tela.
 - **Por que mudou:** a fonte anterior (PP Pangram Sans) só tinha os arquivos Light, Medium e Semibold. O `@font-face` mandava o peso 400 para o arquivo Medium, então todo texto "normal" saía Medium.
 - **Tamanhos:**

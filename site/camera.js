@@ -715,6 +715,7 @@ async function saveDeveloped(blob, original, id, info, ms, p) {
   const name = p?.film ? p.name : nameOf(id)
   const extra = p?.film ? { lensName: p.optics?.lensName ?? null, filmName: p.film.name, frameName: p.format.frameName ?? null } : {}
   const item = { kind: "photo", camera: id, cameraName: name, blob, thumb, original, info: { ...info, ...extra, ms } }
+  item.created = Date.now()
   item.id = await store.add(item)
   setThumb(thumb)
   toast(`${name} · revelada em ${(ms / 1000).toFixed(1).replace(".", ",")} s`, 2200)
@@ -801,7 +802,7 @@ async function renderGallery() {
   $("#galGrid").replaceChildren(...items.map((it) =>
     el("button", { class: `g-item ${it.kind}`, on: { click: () => openViewer(it.id) } },
       el("img", { src: url(it.thumb), alt: `${it.cameraName}, ${new Date(it.created).toLocaleString("pt-BR")}`, loading: "lazy" }),
-      el("span", { class: "g-cap" }, it.info?.filmName ? it.cameraName : shortOf(it.camera), it.kind === "video" ? ` · ${Math.round(it.info?.seconds ?? 0)} s` : it.kind === "frame" ? " · quadro" : ""))))
+      el("span", { class: "g-cap" }, it.kind === "poster" ? `Pôster · ${it.info?.format ?? ""}` : it.info?.filmName ? it.cameraName : shortOf(it.camera), it.kind === "video" ? ` · ${Math.round(it.info?.seconds ?? 0)} s` : it.kind === "frame" ? " · quadro" : ""))))
   $("#galEmpty").hidden = items.length > 0
 }
 $("#thumb").onclick = () => go("galeria")
@@ -849,7 +850,10 @@ async function renderViewer(id) {
     $("#vInfo").textContent = `Video8 NTSC simulado · ${i.width}×${i.height} · ${Math.round(i.seconds ?? 0)} s · ${(it.blob.size / 1e6).toFixed(1).replace(".", ",")} MB`
   } else {
     media = el("img", { src: url(it.blob), alt: `Foto feita com a ${it.cameraName}` })
-    $("#vInfo").textContent = it.kind === "frame"
+    if (it.kind === "poster") media.alt = it.info?.title ?? "Pôster"
+    $("#vInfo").textContent = it.kind === "poster"
+      ? `${i.title ? `${i.title} · ` : ""}${i.format} · ${i.width}×${i.height}`
+      : it.kind === "frame"
       ? `Quadro extraído de um vídeo Video8 · ${i.width}×${i.height}`
       : [i.filmName, i.lensName, i.frameName, `${i.width}×${i.height}`, i.iso && `ISO ${i.iso}`, i.shutterS && shutterText(i.shutterS) + " s", i.fNumber && `f/${fText(i.fNumber)}`,
          i.measured ? `cena EV ${(+i.sceneEv100).toFixed(1).replace(".", ",")}` : "luz da cena desconhecida",
@@ -859,13 +863,16 @@ async function renderViewer(id) {
   }
   stage.replaceChildren(media)
   if (dev && media.tagName === "IMG") develop(media)
-  const ext = it.kind === "video" ? (it.blob.type.includes("mp4") ? "mp4" : "webm") : "jpg"
+  const ext = it.kind === "video" ? (it.blob.type.includes("mp4") ? "mp4" : "webm") : it.blob.type === "image/png" ? "png" : "jpg"
   const name = `vintage-camera-${it.camera}-${new Date(it.created).toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${ext}`
   const file = new File([it.blob], name, { type: it.blob.type })
   const canShare = navigator.canShare?.({ files: [file] })
+  const canEditPoster = it.kind === "poster" && (await posterStudio().then((p) => p.hasProject(it.project)).catch(() => false))
   $("#vActions").replaceChildren(
     el("a", { class: "btn primary", href: url(it.blob), download: name }, "Baixar"),
     canShare ? el("button", { class: "btn", on: { click: () => navigator.share({ files: [file], title: it.cameraName }).catch(() => {}) } }, "Compartilhar") : null,
+    it.kind === "photo" || it.kind === "frame" ? el("button", { class: "btn", on: { click: () => posterWith(it) } }, "Criar um pôster") : null,
+    it.kind === "poster" && canEditPoster ? el("button", { class: "btn", on: { click: () => go(`poster/${it.project}`) } }, "Editar o pôster") : null,
     it.kind === "video" ? el("button", { class: "btn", on: { click: () => extractFrame(media, it) } }, "Extrair quadro") : null,
     it.original ? el("button", { class: "btn", on: { click: () => openEditor(it.original, { from: it }) } }, "Revelar com outra câmera") : null,
     it.camera === "polaroid-sx70" && it.kind === "photo" ? el("button", { class: "btn", on: { click: () => develop(media) } }, "Ver revelar de novo") : null,
@@ -895,6 +902,10 @@ function confirmDelete(it) {
   $("#confirmNo").onclick = () => { $("#confirm").hidden = true }
   $("#confirmYes").onclick = async () => {
     $("#confirm").hidden = true
+    // posters made with this photo keep a copy of their own; if that fails, nothing is deleted
+    if (it.kind === "photo" || it.kind === "frame" || it.kind === "poster") {
+      try { await (await import("./poster.js")).keepForPosters(it) } catch { return ($("#vInfo").textContent = "Não foi possível apagar agora: um pôster pode estar usando esta foto. Verifique a conexão e tente de novo.") }
+    }
     await store.remove(it.id)
     const last = await store.latest()
     setThumb(last?.thumb ?? null)
@@ -1048,7 +1059,7 @@ $("#eRun").onclick = async () => {
   if (!res.ok) return ($("#eStatus").textContent = `Não foi possível revelar: ${res.error}`)
   const blob = new Blob([res.jpeg], { type: "image/jpeg" })
   const ms = Math.round(performance.now() - t0)
-  await saveDeveloped(blob, E.original, E.cam, res.info, ms, p)
+  E.item = await saveDeveloped(blob, E.original, E.cam, res.info, ms, p)
   const i = res.info
   const u = url(blob)
   $("#eResult").src = u
@@ -1093,13 +1104,50 @@ function renderCollection() {
 $("#gateCollection").onclick = () => go("colecao")
 $("#colClose").onclick = () => back()
 
+// ── Poster Studio: loaded only when it is opened ─────────────────────────────
+let studio = null
+let studioNow = null // the same, once loaded: Escape cannot wait for a promise
+function posterStudio() {
+  studio ??= import("./poster.js").then((m) => m.createPoster({
+    root: $("#poster"), store, go, back,
+    onGallery: setThumb,
+    titleOf: (it) => (it.kind === "poster" ? "Pôster" : it.info?.filmName ? it.cameraName : shortOf(it.camera) ?? it.cameraName),
+    confirm: (text, yes) => {
+      $("#confirmText").textContent = text
+      $("#confirm").hidden = false
+      $("#confirmNo").focus()
+      $("#confirmNo").onclick = () => { $("#confirm").hidden = true }
+      $("#confirmYes").onclick = () => { $("#confirm").hidden = true; yes() }
+    },
+  }))
+  // a failed download can be tried again
+  studio.catch(() => { studio = null })
+  return studio
+}
+async function showPoster(id) {
+  try {
+    const p = await posterStudio()
+    studioNow = p
+    if (route?.name === "poster") await p.show(id)
+  } catch (e) {
+    console.error(e)
+    if (route?.name !== "poster") return
+    go("", { replace: true })
+    gateStatus("Não foi possível abrir o Poster Studio. Verifique a conexão e tente de novo.")
+  }
+}
+const posterWith = (it) => posterStudio().then((p) => p.withItem(it)).catch(() => { $("#vInfo").textContent = $("#eStatus").textContent = "Não foi possível abrir o Poster Studio. Verifique a conexão e tente de novo." })
+$("#gatePoster").onclick = () => { gateStatus(""); go("poster") }
+$("#galPoster").onclick = () => go("poster")
+$("#ePoster").onclick = () => { if (E.item) posterWith(E.item) }
+
 // ── navigation ───────────────────────────────────────────────────────────────
 // One screen at a time, each with its own address: home (no hash), #camera,
 // #revelar, #galeria and #foto/<id>. Every move goes through history, so the
 // browser's back button, the on-screen back buttons and Escape all do the
 // same thing, and no screen is a dead end. history.state.depth counts the
 // steps taken inside the app: at 0 "back" goes home instead of leaving.
-const SCREENS = { "": "gate", camera: "cam", colecao: "collection", revelar: "editor", galeria: "gallery", foto: "viewer" }
+const SCREENS = { "": "gate", camera: "cam", colecao: "collection", revelar: "editor", galeria: "gallery", foto: "viewer", poster: "poster" }
 let route = null
 const parseRoute = (h) => {
   const [name, arg] = h.replace(/^#/, "").split("/")
@@ -1120,6 +1168,7 @@ async function show(r) {
   const prev = route
   route = r
   if (prev?.name === "camera" && r.name !== "camera") leaveCamera()
+  if (prev?.name === "poster" && r.name !== "poster") studio?.then((p) => p.leave()).catch(() => {})
   if (r.name !== "foto") $("#vStage").replaceChildren()
   for (const [name, id] of Object.entries(SCREENS)) $(`#${id}`).hidden = name !== r.name
   if (r.name === "camera") await enterCamera()
@@ -1127,6 +1176,7 @@ async function show(r) {
   else if (r.name === "foto") await renderViewer(Number(r.arg))
   else if (r.name === "revelar") enterEditor()
   else if (r.name === "colecao") renderCollection()
+  else if (r.name === "poster") await showPoster(r.arg)
   // the browser's own bars follow the screen: black only while capturing
   document.querySelector('meta[name="theme-color"]').content = r.name === "camera" ? "#000000" : "#FFFFFF"
 }
@@ -1136,6 +1186,7 @@ document.addEventListener("keydown", (e) => {
   if (!$("#confirm").hidden) { $("#confirm").hidden = true; return }
   if (S.panel) { closePanel(); return }
   if (closeCams()) { $("#camMenu").focus(); return }
+  if (route?.name === "poster" && studioNow?.escape()) return
   if (route?.name) { e.preventDefault(); back() }
 })
 

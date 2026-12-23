@@ -12,7 +12,8 @@ A versão web já é uma câmera de verdade:
 - revela cada foto com o motor completo, compilado de Dart para JavaScript, num Web Worker;
 - grava vídeo Video8 com a Handycam e extrai quadros;
 - importa fotos para revelar com qualquer câmera;
-- guarda tudo numa galeria local do navegador.
+- guarda tudo numa galeria local do navegador;
+- monta pôsteres suíços com as fotos, no **Poster Studio**, e exporta para Story e Feed do Instagram.
 
 O site é só a câmera: a entrada com Abrir a câmera, Revelar uma foto existente e Galeria, em modo escuro. O app Flutter para celular continua em desenvolvimento.
 
@@ -25,6 +26,7 @@ O site é só a câmera: a entrada com Abrir a câmera, Revelar uma foto existen
 | Motor de processamento de imagem (Dart puro, roda em isolate) | implementado e testado |
 | Folha de contato das dez câmeras em sete cenas de teste | gerada e inspecionada |
 | **Câmera web**: visor com preview ao vivo das dez câmeras, captura, Video8, importação, galeria | **publicada** (`site/`) |
+| **Poster Studio**: grade modular, 27 composições para 1 a 7 fotos, tipografia, exportação e projetos salvos | **publicado** (`site/poster*.js`), ver [`docs/poster-studio.md`](docs/poster-studio.md) |
 | Site editorial (GitHub Pages): coleção, fichas, galeria comparativa | publicado |
 | App Flutter: interface (visor, grade, foco, zoom, painéis, seleção de câmera) | **não implementada**: `lib/main.dart` ainda é o app inicial do Flutter |
 | App Flutter: captura, preview por shader, importação, galeria, Video8 | **não implementados** (a versão web já faz isso no navegador) |
@@ -103,8 +105,9 @@ Há uma ficha por câmera em [`docs/camera-research/`](docs/camera-research/) e 
 ## Testes
 
 ```
-flutter test     # 41 testes
+flutter test     # 62 testes
 dart analyze     # sem problemas
+node --test "test/site/*.test.mjs"   # regras do Poster Studio
 ```
 
 - `test/profiles_test.dart` confere os parâmetros de cada perfil.
@@ -168,11 +171,12 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
   - `site/`: a câmera (`index.html`, `camera.css`); `site/camera/` só redireciona o endereço antigo.
     - `home.js`: a tela inicial, com o fundo em WebGL (faixas lentas de luz de filme), o relógio local e a navegação. Respeita "reduzir movimento" e pausa quando a aba fica oculta.
     - `compose.js`: junta corpo, lente, quadro, filme e digitalização no perfil que o motor lê. É usado também pelo build.
-    - navegação: cada tela tem um endereço (`#camera`, `#revelar`, `#galeria`, `#foto/<id>`). O botão voltar do navegador, os botões de voltar e o Esc fazem a mesma coisa. Ao sair da câmera, todas as trilhas de vídeo e áudio são encerradas.
+    - navegação: cada tela tem um endereço (`#camera`, `#revelar`, `#galeria`, `#foto/<id>`, `#poster`, `#poster/<id>`). O botão voltar do navegador, os botões de voltar e o Esc fazem a mesma coisa. Ao sair da câmera, todas as trilhas de vídeo e áudio são encerradas.
     - ícones: `site/favicon.ico` (16, 32, 48), `site/icons/` (PNG 16 a 512) e `manifest.webmanifest`, gerados a partir do emoji 📸 em `site/icons/original/` (o 180, o 192 e o 512 foram ampliados do original de 160 px).
     - `look.js`: o preview ao vivo, com a pipeline do motor portada para WebGL2 em duas passadas.
     - `camera.js`: getUserMedia, os controles, a captura, o Video8 com MediaRecorder, a galeria e o editor.
     - `store.js`: a galeria, em IndexedDB.
+    - `poster*.js`: o Poster Studio, carregado só quando é aberto. Grade, persistência, exportação, limites do compartilhamento nativo e licenças das fontes estão em [`docs/poster-studio.md`](docs/poster-studio.md).
 - **O que depende do aparelho:**
   - zoom óptico, foco por toque, compensação de exposição e lanterna só funcionam quando o navegador os informa em `getCapabilities()`; sem isso, a interface diz que o recurso não está disponível, e o zoom passa a ser digital;
   - o navegador não informa a luz da cena: ela é escolhida no visor ("Auto" trata a foto como bem exposta);
@@ -182,7 +186,7 @@ A lista completa está em [`docs/camera-research/known-limitations.md`](docs/cam
   - um `cameras.json`, gerado a partir das tabelas de especificação das fichas de pesquisa, de modo que a página não afirma nada que a pesquisa não sustente;
 - **Motor no navegador:** `dart compile js -O2 -o dist/site/engine.js tool/web_engine/main.dart` (cerca de 590 KB). `site/worker.js` roda o motor fora da linha principal: `vcRender` revela, `vcScene` lê a luz do EXIF e `vcExpose` dá a exposição para o preview.
 - **Design system:** `site/tokens.css` é a fonte única de cores (System Colors e System Grays da Apple, nas quatro variantes), tipo, espaçamento e grid; `site/glass.js` monta o botão Liquid Glass. Tudo é claro, menos a tela de captura. Detalhes em `docs/design-system.md`.
-- **Tipografia:** a fonte do sistema (SF Pro em aparelhos Apple), peso Regular (400) nos controles. Nenhum arquivo de fonte é publicado.
+- **Tipografia:** a fonte do sistema (SF Pro em aparelhos Apple), peso Regular (400) nos controles. A interface não publica nenhum arquivo de fonte. O Poster Studio serve cinco famílias livres para os pôsteres, e nenhuma comercial.
 - **Publicação:** o workflow `.github/workflows/deploy-pages.yml` publica no GitHub Pages a cada mudança relevante na `main`. Só o artefato de `dist/site` é publicado.
 - **Fotos das cenas 01 a 06:** Carol M. Highsmith, Biblioteca do Congresso dos EUA, em **domínio público**, via Wikimedia Commons (LCCN 2013630348, 2011633904, 2011634607, 2011631571). Estão em `site/samples/`, fora do que é publicado, e **não** fazem parte do app.
 - **Cena 07:** a carta é desenhada pelo script de amostras.

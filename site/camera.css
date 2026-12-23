@@ -167,6 +167,7 @@ svg.fill { fill: currentColor; stroke: none; }
   .home-title, .home-clock { font-size: 18px; }
   .home-foot { flex-direction: column; align-items: stretch; gap: var(--space-4); }
   .home-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-nav .btn:first-child { grid-column: 1 / -1; }
   .credit { align-self: flex-start; }
 }
 
@@ -473,3 +474,7 @@ body.recording .modes, body.recording .flip, body.recording .cam-menu { opacity:
 .slider output { font: 14px var(--mono); min-width: 3em; text-align: right; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* the gallery's note and its way into Poster Studio */
+.gal-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-6); }
+.gal-bar .sheet-note { margin: 0; }
